@@ -1,0 +1,58 @@
+{
+  "modelo": null,
+  "k": 5,
+  "metrica": "recuperado",
+  "total": 10,
+  "filas": [
+    {
+      "id": "1",
+      "recuperado": true,
+      "puesto": 1
+    },
+    {
+      "id": "2",
+      "recuperado": true,
+      "puesto": 1
+    },
+    {
+      "id": "3",
+      "recuperado": true,
+      "puesto": 3
+    },
+    {
+      "id": "4",
+      "recuperado": true,
+      "puesto": 1
+    },
+    {
+      "id": "5",
+      "recuperado": true,
+      "puesto": 1
+    },
+    {
+      "id": "6",
+      "recuperado": true,
+      "puesto": 1
+    },
+    {
+      "id": "7",
+      "recuperado": true,
+      "puesto": 1
+    },
+    {
+      "id": "8",
+      "recuperado": true,
+      "puesto": 1
+    },
+    {
+      "id": "9",
+      "recuperado": true,
+      "puesto": 1
+    },
+    {
+      "id": "10",
+      "recuperado": true,
+      "puesto": 1
+    }
+  ]
+}

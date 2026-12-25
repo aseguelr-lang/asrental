@@ -1,0 +1,32 @@
+{
+  "propiedades": [
+    {"id": "p1", "direccion": "Los Leones 1450, depto 802", "comuna": "Providencia", "tipo": "Depto", "rol": "1234-56", "extras": "Est. y bodega", "arriendo": 620000, "dia_pago": 5, "contrato": {"inicio": "2025-03-01", "fin": "2027-02-28", "garantia": 620000, "aviso_dias": 60, "reajuste": "IPC semestral", "proximo_reajuste": "2027-03-01", "documento": "15-contrato-los-leones-802"}, "personas": [{"rol": "Propietaria", "nombre": "Marcela Soto"}, {"rol": "Arrendataria", "nombre": "Valentina Pérez"}, {"rol": "Codeudor", "nombre": "Rodrigo Pérez"}]},
+    {"id": "p2", "direccion": "Irarrázaval 3021, depto 1104", "comuna": "Ñuñoa", "tipo": "Depto", "rol": "2210-14", "extras": "", "arriendo": 480000, "dia_pago": 5, "contrato": {"inicio": "2026-07-01", "fin": "2027-06-30", "garantia": 480000, "aviso_dias": 60, "reajuste": "IPC semestral", "proximo_reajuste": "2027-01-01", "documento": "16-contrato-irarrazaval-1104"}, "personas": [{"rol": "Propietario", "nombre": "Jorge Fuentes"}, {"rol": "Arrendatario", "nombre": "Tomás Herrera"}]},
+    {"id": "p3", "direccion": "Apoquindo 5600, of. 31", "comuna": "Las Condes", "tipo": "Oficina", "rol": "880-31", "extras": "", "arriendo": 1100000, "dia_pago": 10, "contrato": {"inicio": "2026-01-01", "fin": "2027-12-31", "garantia": 1100000, "aviso_dias": 60, "reajuste": "IPC semestral", "proximo_reajuste": "2027-01-01", "documento": null}, "personas": [{"rol": "Propietario", "nombre": "Inversiones RL"}, {"rol": "Arrendatario", "nombre": "Estudio Vidal Ltda."}]},
+    {"id": "p4", "direccion": "Pasaje Los Aromos 77", "comuna": "La Florida", "tipo": "Casa", "rol": "4501-7", "extras": "Patio", "arriendo": 750000, "dia_pago": 5, "contrato": null, "personas": [{"rol": "Propietaria", "nombre": "Carmen Muñoz"}]},
+    {"id": "p5", "direccion": "Santa Rosa 1180, depto 507", "comuna": "Santiago", "tipo": "Depto", "rol": "311-507", "extras": "", "arriendo": 390000, "dia_pago": 10, "contrato": {"inicio": "2026-02-01", "fin": "2027-01-31", "garantia": 390000, "aviso_dias": 60, "reajuste": "IPC semestral", "proximo_reajuste": "2027-02-01", "documento": null}, "personas": [{"rol": "Propietaria", "nombre": "Marcela Soto"}, {"rol": "Arrendatario", "nombre": "Ignacio Lagos"}]},
+    {"id": "p6", "direccion": "Bilbao 880", "comuna": "Providencia", "tipo": "Depto", "rol": "1402-88", "extras": "", "arriendo": 370000, "dia_pago": 5, "contrato": {"inicio": "2026-04-01", "fin": "2027-03-31", "garantia": 370000, "aviso_dias": 60, "reajuste": "IPC semestral", "proximo_reajuste": "2027-04-01", "documento": "17-contrato-bilbao-880"}, "personas": [{"rol": "Propietaria", "nombre": "Carmen Muñoz"}, {"rol": "Arrendataria", "nombre": "Camila Araya"}, {"rol": "Codeudora", "nombre": "Elena Araya"}]},
+    {"id": "p7", "direccion": "Grecia 2100, depto 63", "comuna": "Ñuñoa", "tipo": "Depto", "rol": "2099-63", "extras": "", "arriendo": 450000, "dia_pago": 10, "contrato": {"inicio": "2026-05-01", "fin": "2027-04-30", "garantia": 450000, "aviso_dias": 60, "reajuste": "IPC semestral", "proximo_reajuste": "2027-05-01", "documento": null}, "personas": [{"rol": "Propietario", "nombre": "Jorge Fuentes"}, {"rol": "Arrendatario", "nombre": "Martín Rojas"}]},
+    {"id": "p8", "direccion": "Maipú 455", "comuna": "Santiago", "tipo": "Casa", "rol": "602-45", "extras": "", "arriendo": 380000, "dia_pago": 15, "contrato": {"inicio": "2025-10-01", "fin": "2027-09-30", "garantia": 380000, "aviso_dias": 60, "reajuste": "IPC semestral", "proximo_reajuste": "2027-04-01", "documento": null}, "personas": [{"rol": "Propietario", "nombre": "Inversiones RL"}, {"rol": "Arrendataria", "nombre": "Rosa Díaz"}]}
+  ],
+  "cobros": [
+    {"id": "c1", "propiedad_id": "p1", "arrendatario": "Valentina Pérez", "mes": "2026-12", "vence": "2026-12-05", "arriendo": 620000, "gastos_comunes": 75000, "multa": 0},
+    {"id": "c2", "propiedad_id": "p2", "arrendatario": "Tomás Herrera", "mes": "2026-12", "vence": "2026-12-05", "arriendo": 480000, "gastos_comunes": 42400, "multa": 9600},
+    {"id": "c3", "propiedad_id": "p3", "arrendatario": "Estudio Vidal Ltda.", "mes": "2026-12", "vence": "2026-12-10", "arriendo": 1100000, "gastos_comunes": 0, "multa": 0},
+    {"id": "c5", "propiedad_id": "p5", "arrendatario": "Ignacio Lagos", "mes": "2026-12", "vence": "2026-12-10", "arriendo": 390000, "gastos_comunes": 35000, "multa": 0},
+    {"id": "c6", "propiedad_id": "p6", "arrendatario": "Camila Araya", "mes": "2026-12", "vence": "2026-12-05", "arriendo": 370000, "gastos_comunes": 40000, "multa": 0},
+    {"id": "c7", "propiedad_id": "p7", "arrendatario": "Martín Rojas", "mes": "2026-12", "vence": "2026-12-10", "arriendo": 450000, "gastos_comunes": 50000, "multa": 0},
+    {"id": "c8", "propiedad_id": "p8", "arrendatario": "Rosa Díaz", "mes": "2026-11", "vence": "2026-11-15", "arriendo": 380000, "gastos_comunes": 28000, "multa": 0},
+    {"id": "c9", "propiedad_id": "p8", "arrendatario": "Rosa Díaz", "mes": "2026-12", "vence": "2026-12-15", "arriendo": 380000, "gastos_comunes": 28000, "multa": 0}
+  ],
+  "pagos": [
+    {"id": "s1", "cobro_id": "c1", "monto": 695000, "fecha": "2026-12-04", "medio": "transferencia", "nota": ""},
+    {"id": "s2", "cobro_id": "c7", "monto": 350000, "fecha": "2026-12-03", "medio": "transferencia", "nota": ""},
+    {"id": "s3", "cobro_id": "c8", "monto": 200000, "fecha": "2026-11-20", "medio": "deposito", "nota": "Abono"}
+  ],
+  "gestiones": [
+    {"id": "g1", "cobro_id": "c8", "tipo": "llamada", "detalle": "Promete pagar el 12 de diciembre", "fecha": "2026-12-02"},
+    {"id": "g2", "cobro_id": "c2", "tipo": "whatsapp", "detalle": "Recordatorio de pago", "fecha": "2026-12-06"},
+    {"id": "g3", "cobro_id": "c6", "tipo": "whatsapp", "detalle": "Recordatorio de pago", "fecha": "2026-12-06"}
+  ]
+}
