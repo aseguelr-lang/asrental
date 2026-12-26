@@ -45,7 +45,8 @@ class Gemini:
             vertexai=True,
             project=config.PROYECTO,
             location=config.UBICACION,
-            http_options=types.HttpOptions(timeout=60_000),
+            # Corta a los 20 s y reintenta: se midió una llamada colgada que alargó una respuesta a 83 s.
+            http_options=types.HttpOptions(timeout=20_000, retry_options=types.HttpRetryOptions(attempts=3)),
         )
 
     def turno(self, contenidos: list, sistema: str, funciones: list) -> Iterator[str | Turno]:

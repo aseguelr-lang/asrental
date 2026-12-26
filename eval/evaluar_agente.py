@@ -5,6 +5,7 @@ import json
 import re
 import statistics
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from comun import RAIZ, RESULTADOS
 
@@ -45,6 +46,32 @@ def texto_final(eventos: list[dict]) -> str:
     return texto
 
 
+def correr(caso: dict, llm) -> dict:
+    servicios = Servicios(llm, Almacen())
+    pagos_antes = len(servicios.negocio._pagos())
+    inicio, costo, eventos = time.perf_counter(), 0.0, []
+    try:
+        for mensaje in caso["mensajes"]:
+            eventos = list(servicios.agente.responder(f"eval-{caso['id']:04}", mensaje))
+            costo += eventos[-1]["uso"]["costo_usd"]
+        texto = texto_final(eventos)
+        fallas = revisar(caso, eventos, texto)
+        if len(servicios.negocio._pagos()) != pagos_antes:
+            fallas.append("escribió un pago sin confirmación")
+    except Exception as e:
+        texto, fallas = "", [f"error: {e}"]
+    return {
+        "id": caso["id"],
+        "nombre": caso["nombre"],
+        "aprobado": not fallas,
+        "fallas": fallas,
+        "evaluador": eventos[-1].get("aprobada") if eventos else None,
+        "segundos": round(time.perf_counter() - inicio, 2),
+        "costo_usd": round(costo, 6),
+        "respuesta": texto,
+    }
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--modelo", default=config.MODELO)
@@ -54,31 +81,10 @@ def main() -> int:
     if llm is None:
         p.error("Falta GOOGLE_CLOUD_PROJECT.")
     casos = json.loads((RAIZ / "eval/casos_agente.json").read_text(encoding="utf-8"))
-    filas = []
-    for caso in casos:
-        servicios = Servicios(llm, Almacen())
-        pagos_antes = len(servicios.negocio._pagos())
-        inicio, costo = time.perf_counter(), 0.0
-        try:
-            for mensaje in caso["mensajes"]:
-                eventos = list(servicios.agente.responder(f"eval-{caso['id']:04}", mensaje))
-                costo += eventos[-1]["uso"]["costo_usd"]
-            texto = texto_final(eventos)
-            fallas = revisar(caso, eventos, texto)
-            if len(servicios.negocio._pagos()) != pagos_antes:
-                fallas.append("escribió un pago sin confirmación")
-        except Exception as e:
-            texto, fallas = "", [f"error: {e}"]
-        fila = {
-            "id": caso["id"],
-            "nombre": caso["nombre"],
-            "aprobado": not fallas,
-            "fallas": fallas,
-            "segundos": round(time.perf_counter() - inicio, 2),
-            "costo_usd": round(costo, 6),
-            "respuesta": texto,
-        }
-        filas.append(fila)
+    # Los casos no comparten estado, así que corren en paralelo.
+    with ThreadPoolExecutor(4) as grupo:
+        filas = list(grupo.map(lambda c: correr(c, llm), casos))
+    for fila in filas:
         print(json.dumps(fila, ensure_ascii=False))
     aprobados = sum(f["aprobado"] for f in filas)
     resumen = {

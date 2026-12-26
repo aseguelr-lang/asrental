@@ -24,6 +24,8 @@ from .negocio import ErrorNegocio, Negocio
 from .rag import Buscador
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
+logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("google_genai").setLevel(logging.WARNING)
 log = logging.getLogger("asrental")
 TIPOS_IMAGEN = {"image/jpeg", "image/png", "image/webp"}
 MAX_IMAGEN = 6 * 1024 * 1024
