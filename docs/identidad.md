@@ -1,0 +1,21 @@
+# Identidad de ASRental
+
+**Nombre:** ASRental. **Tono:** claro, breve y respetuoso, también al cobrar.
+**Logo:** casa de trazo blanco sobre verde ([assets/logo.svg](../assets/logo.svg)), tomado del diseño original.
+**Tipografía:** Inter, pesos 400 a 700.
+
+| Token | Color | Uso |
+|---|---|---|
+| `primario` | `#0E7C66` | Botones, enlaces y pestaña activa |
+| `primario-oscuro` | `#0A5C4C` | Texto sobre verde suave |
+| `primario-suave` | `#E5F4EF` | Estado pagado, selección |
+| `tinta` | `#10231F` | Texto principal y tarjeta destacada |
+| `tinta-suave` | `#52645F` | Texto secundario |
+| `fondo` | `#F3F6F5` | Fondo de la app |
+| `superficie` | `#FFFFFF` | Tarjetas |
+| `alerta` / `alerta-suave` | `#9A3412` / `#FFF4ED` | Atrasos |
+| `parcial` / `parcial-suave` | `#713B12` / `#FEF7C3` | Pago parcial |
+
+**Modalidad extra:** la app recibe la foto de un comprobante y extrae sus datos.
+
+**Pendiente:** las 3 imágenes generadas con IA. Se crearán con las instrucciones de `prompts/03_contenido.md` cuando haya acceso a un modelo de imágenes.
