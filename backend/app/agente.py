@@ -18,7 +18,7 @@ from .rag import Buscador
 
 log = logging.getLogger("asrental")
 MAX_PASOS = 6
-CITA = re.compile(r"\[(\d{2}-[a-z0-9-]+#\d+)\]")
+CITA = re.compile(r"\b\d{2}-[a-z0-9-]+#\d+")  # Sin exigir corchetes: el modelo a veces agrupa [a#1, b#2].
 
 HERRAMIENTAS: dict[str, tuple[type[BaseModel], str]] = {
     "buscar_documentos": (

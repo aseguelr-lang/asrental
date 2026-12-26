@@ -62,6 +62,10 @@ export function trozos(texto: string): Trozo[] {
   const vistas: string[] = []
   return texto
     .replace(/ ?\[[cp]\d+\]/g, '') // A veces el modelo cita el id interno de un cobro o propiedad; al corredor no le sirve.
+    // El modelo a veces agrupa las citas: [a#1, b#2] pasa a [a#1][b#2].
+    .replace(/\[(\d{2}-[a-z0-9-]+#\d+(?:(?:[,;]| y) ?\d{2}-[a-z0-9-]+#\d+)+)\]/g, (_, ids: string) =>
+      ids.split(/[,;] ?| y /).map((id) => `[${id}]`).join(''),
+    )
     .replace(/^\s*[-*] /gm, '• ')
     .split(/(\*\*[^*\n]+\*\*|\[\d{2}-[a-z0-9-]+#\d+\])/)
     .filter(Boolean)
