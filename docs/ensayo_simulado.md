@@ -1,6 +1,6 @@
 # Ensayo simulado de la prueba de usuarios
 
-**Esto no es la prueba con 3 personas.** No participó nadie: Claude recorrió la app publicada con un navegador automático el 25 de diciembre de 2026, siguiendo las tareas de [prueba_usuarios.md](prueba_usuarios.md) con tres perfiles inventados. Sirvió para corregir errores antes de mostrar la app. No mide si una persona entiende las pantallas ni reemplaza las sesiones reales, que siguen pendientes.
+**Esto no es la prueba con 3 personas.** No participó nadie: Claude recorrió la app publicada con un navegador automático el 25 de diciembre de 2026, siguiendo las tareas de [prueba_usuarios.md](prueba_usuarios.md) con tres perfiles inventados. Sirvió para corregir errores antes de mostrar la app. No mide si una persona entiende las pantallas ni reemplaza las sesiones reales, que ASR hizo después y están en [prueba_usuarios.md](prueba_usuarios.md).
 
 ## Perfiles
 | Perfil | Cómo se recorrió |
