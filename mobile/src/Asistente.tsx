@@ -149,7 +149,7 @@ function Respuesta({ m, decidir, reintentar }: {
       )}
       {m.citas.map((x, i) => (
         <Pressable key={x.id} accessibilityRole="button" accessibilityState={{ expanded: cita?.id === x.id }} onPress={() => mostrar(x)} style={[e.borde, { minHeight: 48, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10 }]}>
-          <T peso={600} tam={13} color={c.primarioOscuro}>{i + 1}. {x.titulo}</T>
+          <T peso={600} tam={13} color={c.primarioOscuro}>{i + 1}. {x.titulo} · {x.seccion}</T>
         </Pressable>
       ))}
       {cita && <View style={{ backgroundColor: c.primarioSuave, padding: 14, borderRadius: 12 }}><T peso={700} tam={14}>{cita.seccion}</T><T tam={14}>{cita.texto}</T></View>}
