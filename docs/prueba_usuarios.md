@@ -1,6 +1,6 @@
 # Prueba con usuarios
 
-**Estado: pendiente.** Falta hacer las sesiones con 3 personas reales. Nada de esta página está completado de antemano. Antes se hizo un [ensayo simulado](ensayo_simulado.md), que no cuenta como prueba con personas.
+**Estado: en curso.** ASR hizo las sesiones con 3 personas e informó sus resultados: 12 de 15 tareas logradas sin ayuda. Faltan registrar los hallazgos y corregirlos. Antes se hizo un [ensayo simulado](ensayo_simulado.md), que no cuenta como prueba con personas.
 
 ## Cómo hacerla (10 minutos por persona)
 1. En Inicio, toca **Reiniciar demo** antes de cada sesión.
@@ -20,9 +20,9 @@ Al terminar, pregunta: "¿Qué fue lo más confuso?" y "¿Qué cambiarías prime
 ## Participantes
 | Persona | Ocupación | Dispositivo | Fecha | Tareas logradas sin ayuda (de 5) |
 |---|---|---|---|---|
-| P1 | | | | |
-| P2 | | | | |
-| P3 | | | | |
+| P1 | Contador | Samsung S22 | 26-12-2026 | 4 |
+| P2 | Estudiante | Honor X5 | 26-12-2026 | 5 |
+| P3 | Estudiante | Samsung A05 | 26-12-2026 | 3 |
 
 ## Hallazgos
 | N.º | Qué pasó | Quién | Gravedad | Corrección | Pull request |
