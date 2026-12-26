@@ -1,4 +1,4 @@
-# Contrato Irarrázaval 3021, depto 1104
+# Contrato Irarrázaval 3021, depto 1104 (arrendatario Tomás Herrera)
 
 ## Partes
 Propietario: Jorge Fuentes. Arrendatario: Tomás Herrera. No tiene codeudor.

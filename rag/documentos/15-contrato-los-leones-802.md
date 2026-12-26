@@ -1,4 +1,4 @@
-# Contrato Los Leones 1450, depto 802
+# Contrato Los Leones 1450, depto 802 (arrendataria Valentina Pérez)
 
 ## Partes
 Propietaria: Marcela Soto. Arrendataria: Valentina Pérez. Codeudor solidario: Rodrigo Pérez.

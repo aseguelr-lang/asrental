@@ -16,7 +16,13 @@ NOMBRES = ["portada", "cobranza-vacia", "comprobante"]
 def main() -> None:
     bloque = re.search(r"IMAGENES\n(.*?)-->", (RAIZ / "prompts/03_contenido.md").read_text(encoding="utf-8"), re.S)[1]
     estilo, *escenas = [x for x in bloque.strip().splitlines() if x]
-    cliente = genai.Client(vertexai=True, project=os.environ["GOOGLE_CLOUD_PROJECT"], location="global")
+    # La cuota del modelo de imágenes es compartida: ante un 429 se reintenta con esperas crecientes.
+    cliente = genai.Client(
+        vertexai=True,
+        project=os.environ["GOOGLE_CLOUD_PROJECT"],
+        location="global",
+        http_options=types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=6, initial_delay=4, max_delay=30)),
+    )
 
     def generar(par: tuple[str, str]) -> None:
         nombre, escena = par

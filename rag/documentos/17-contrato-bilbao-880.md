@@ -1,4 +1,4 @@
-# Contrato Bilbao 880
+# Contrato Bilbao 880 (arrendataria Camila Araya)
 
 ## Partes
 Propietaria: Carmen Muñoz. Arrendataria: Camila Araya. Codeudora solidaria: Elena Araya.
