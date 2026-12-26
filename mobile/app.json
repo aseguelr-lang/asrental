@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "ASRental",
+    "slug": "asrental",
+    "version": "1.0.0",
+    "scheme": "asrental",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icono.png",
+    "platforms": ["android"],
+    "android": {
+      "package": "cl.asrental.app",
+      "versionCode": 1,
+      "adaptiveIcon": { "foregroundImage": "./assets/icono-frente.png", "backgroundColor": "#0E7C66" }
+    },
+    "plugins": [
+      "expo-font",
+      "expo-status-bar",
+      ["expo-splash-screen", { "image": "./assets/portada.png", "imageWidth": 120, "backgroundColor": "#F3F6F5" }],
+      [
+        "expo-image-picker",
+        { "cameraPermission": "ASRental usa la cámara para leer comprobantes de pago.", "microphonePermission": false }
+      ]
+    ]
+  }
+}

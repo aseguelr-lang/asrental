@@ -8,3 +8,7 @@ dist/
 .env.*
 !.env.example
 eval/resultados/*.tmp
+mobile/android/
+mobile/.expo/
+mobile/expo-env.d.ts
+*.apk
