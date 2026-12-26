@@ -80,3 +80,12 @@ def test_reconoce_citas_agrupadas(servicios, modelo):
     modelo.dice("El tope es 10% [04-multas-por-atraso#1, 04-multas-por-atraso#2].")
     eventos = correr(servicios)
     assert [c["id"] for c in eventos[-1]["citas"]] == ["04-multas-por-atraso#1", "04-multas-por-atraso#2"]
+
+
+def test_no_propone_recordar_un_cobro_pagado(servicios, modelo):
+    args = {"cobro_id": "c1", "tipo": "whatsapp", "detalle": "Recordatorio de pago"}
+    resultado, accion = servicios.agente._ejecutar("sesion-prueba", "proponer_gestion", args)
+    assert accion is None
+    assert "ya está pagado" in resultado["error"]
+    resultado, accion = servicios.agente._ejecutar("sesion-prueba", "proponer_gestion", args | {"tipo": "nota"})
+    assert accion

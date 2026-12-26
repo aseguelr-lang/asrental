@@ -1,8 +1,10 @@
-import { type FormEvent, useState } from 'react'
-import { fechaCorta, MEDIOS, nombreMes, opcionCobro, pesos, soloDigitos } from '../../../compartido/formato'
+import { type FormEvent, useEffect, useState } from 'react'
+import { fechaCorta, MEDIOS, nombreMes, opcionCobro, pesos, primeraFechaPago, revisarPagador, soloDigitos } from '../../../compartido/formato'
 import type { Cobro, Comprobante, Medio } from '../../../compartido/tipos'
 import { api, ir, useCarga, useEntorno } from '../estado'
 import { Datos, Icono, Vacio } from '../piezas'
+
+type Leido = { datos: Comprobante; foto: string }
 
 const leerTodo = async () => {
   const [cobros, panel] = await Promise.all([api.cobros(), api.panel()])
@@ -11,6 +13,7 @@ const leerTodo = async () => {
 
 export function Pago({ cobroId }: { cobroId: string }) {
   const carga = useCarga(leerTodo)
+  const [traspaso, setTraspaso] = useState<Leido & { cobroId: string }>()
   return (
     <>
       <h1>Registrar pago</h1>
@@ -28,7 +31,17 @@ export function Pago({ cobroId }: { cobroId: string }) {
                   {abiertos.map((c) => <option key={c.id} value={c.id}>{opcionCobro(c)}</option>)}
                 </select>
               </label>
-              {cobro ? <Formulario key={cobro.id} cobro={cobro} hoy={hoy} /> : (
+              {cobro ? <Formulario
+                  key={cobro.id}
+                  cobro={cobro}
+                  abiertos={abiertos}
+                  hoy={hoy}
+                  leido={traspaso?.cobroId === cobro.id ? traspaso : undefined}
+                  alTraspasar={(id, leido) => {
+                    setTraspaso({ ...leido, cobroId: id })
+                    ir(`pago/${id}`)
+                  }}
+                /> : (
                 <p className="ayuda">Elige un arrendatario para ver el detalle de su cobro.</p>
               )}
             </>
@@ -39,7 +52,13 @@ export function Pago({ cobroId }: { cobroId: string }) {
   )
 }
 
-function Formulario({ cobro, hoy }: { cobro: Cobro; hoy: string }) {
+function Formulario({ cobro, abiertos, hoy, leido, alTraspasar }: {
+  cobro: Cobro
+  abiertos: Cobro[]
+  hoy: string
+  leido?: Leido
+  alTraspasar: (cobroId: string, leido: Leido) => void
+}) {
   const { actualizar, avisar } = useEntorno()
   const [monto, setMonto] = useState(pesos(cobro.saldo))
   const [fecha, setFecha] = useState(hoy)
@@ -50,8 +69,12 @@ function Formulario({ cobro, hoy }: { cobro: Cobro; hoy: string }) {
   const [error, setError] = useState('')
   const valor = soloDigitos(monto)
   const falta = cobro.saldo - valor
+  const minima = primeraFechaPago(cobro.vence)
+  const [comprobante, setComprobante] = useState<Leido>()
+  const ajeno = comprobante && revisarPagador(comprobante.datos.pagador, comprobante.datos.monto, cobro, abiertos)
 
   const usar = (c: Comprobante, foto: string) => {
+    setComprobante(c.es_comprobante ? { datos: c, foto } : undefined)
     if (!c.es_comprobante) {
       setLectura({ estado: 'error', texto: 'La imagen no parece un comprobante de pago. Prueba con otra o completa los datos a mano.', foto })
       return
@@ -72,7 +95,14 @@ function Formulario({ cobro, hoy }: { cobro: Cobro; hoy: string }) {
     })
   }
 
+  // Al cambiar de cobro, el comprobante ya leído llega con el formulario nuevo.
+  useEffect(() => {
+    if (leido) usar(leido.datos, leido.foto)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   const leer = async (archivo: File) => {
+    setComprobante(undefined)
     const foto = URL.createObjectURL(archivo)
     setLectura({ estado: 'leyendo', texto: 'Leyendo el comprobante…', foto })
     try {
@@ -140,6 +170,19 @@ function Formulario({ cobro, hoy }: { cobro: Cobro; hoy: string }) {
         ) : (
           <button type="button" className="enlace" onClick={ejemplo}>Probar con un comprobante de ejemplo</button>
         )}
+        {ajeno && (
+          <div className="ajeno" role="alert">
+            <p>
+              El comprobante es de <strong>{ajeno.pagador}</strong>, pero elegiste a <strong>{cobro.arrendatario}</strong>.
+              {!ajeno.sugerido && ' Guárdalo solo si pagó por esa persona.'}
+            </p>
+            {ajeno.sugerido && (
+              <button type="button" className="boton chico" onClick={() => alTraspasar(ajeno.sugerido!.id, comprobante)}>
+                Cambiar a {ajeno.sugerido.arrendatario}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="dos">
@@ -149,7 +192,7 @@ function Formulario({ cobro, hoy }: { cobro: Cobro; hoy: string }) {
         </label>
         <label className="campo">
           Fecha de pago
-          <input type="date" required max={hoy} value={fecha} onChange={(e) => setFecha(e.target.value)} />
+          <input type="date" required min={minima} max={hoy} value={fecha} onChange={(e) => setFecha(e.target.value)} />
         </label>
       </div>
       <fieldset>
@@ -168,8 +211,9 @@ function Formulario({ cobro, hoy }: { cobro: Cobro; hoy: string }) {
         <p className="ayuda">Quedará como <strong className="parcial">pago parcial</strong>, con {pesos(falta)} pendientes.</p>
       )}
       {falta < 0 && <p className="error" role="alert">El monto supera el saldo en {pesos(-falta)}. Corrígelo para guardar.</p>}
+      {fecha && fecha < minima && <p className="error" role="alert">La fecha es muy anterior al vencimiento. Revisa el año.</p>}
       {error && <p className="error" role="alert">{error}</p>}
-      <button className="boton" disabled={guardando || valor <= 0 || falta < 0 || !fecha}>
+      <button className="boton" disabled={guardando || valor <= 0 || falta < 0 || !fecha || fecha < minima}>
         {guardando ? 'Guardando…' : 'Guardar pago'}
       </button>
     </form>

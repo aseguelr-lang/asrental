@@ -1,15 +1,19 @@
 import { useState } from 'react'
 import { View } from 'react-native'
-import { fechaCorta, GESTIONES, nombreGestion, nombreMes, pesos, plural } from '../../../compartido/formato'
+import { fechaCorta, GESTIONES, nombreGestion, nombreMes, ordenar, pesos, plural } from '../../../compartido/formato'
 import type { Cobro, TipoGestion } from '../../../compartido/tipos'
 import { colores as c } from '../../../compartido/tokens'
 import { api, useCarga, useEntorno } from '../estado'
 import { Ayuda, Boton, Campo, e, Estado, Falla, Hoja, Opcion, Pagina, Subtitulo, T, Tarjeta, Titulo, Vacio } from '../piezas'
 
+/** Lo escrito se conserva si la hoja se cierra sin guardar. */
+const borradores = new Map<string, string>()
+
 export function Cobranza() {
   const carga = useCarga(api.cobranza)
   const { ir, preguntar } = useEntorno()
   const [abierto, setAbierto] = useState<{ cobro: Cobro; tipo: 'recordar' | 'gestion' }>()
+  const [orden, setOrden] = useState<'atraso' | 'monto'>('atraso')
   const cerrar = () => setAbierto(undefined)
   return (
     <>
@@ -28,8 +32,12 @@ export function Cobranza() {
                 </View>
                 <Boton tipo="alerta" icono="asistente" texto="Pedir prioridades" alTocar={() => preguntar('¿A quién debería cobrarle primero y por qué?')} />
               </View>
-              <Subtitulo>Por días de atraso</Subtitulo>
-              {morosos.map((x) => (
+              <Subtitulo>Ordenar por</Subtitulo>
+              <View style={e.rejilla}>
+                <Opcion texto="Días de atraso" activa={orden === 'atraso'} alTocar={() => setOrden('atraso')} />
+                <Opcion texto="Monto" activa={orden === 'monto'} alTocar={() => setOrden('monto')} />
+              </View>
+              {ordenar(morosos, orden).map((x) => (
                 <Tarjeta key={x.id}>
                   <View style={e.entre}>
                     <View style={{ flex: 1 }}>
@@ -65,7 +73,12 @@ function Registro({ cobro, tipo, alCerrar }: { cobro: Cobro; tipo: 'recordar' | 
   const recordar = tipo === 'recordar'
   const { actualizar, avisar } = useEntorno()
   const [clase, setClase] = useState<TipoGestion>(recordar ? 'whatsapp' : 'llamada')
-  const [texto, setTexto] = useState('')
+  const clave = cobro.id + tipo
+  const [texto, setTexto] = useState(borradores.get(clave) ?? '')
+  const escribir = (t: string) => {
+    borradores.set(clave, t)
+    setTexto(t)
+  }
   const [ocupado, setOcupado] = useState<'redactando' | 'guardando'>()
   const [error, setError] = useState('')
 
@@ -73,7 +86,7 @@ function Registro({ cobro, tipo, alCerrar }: { cobro: Cobro; tipo: 'recordar' | 
     setOcupado('redactando')
     setError('')
     try {
-      setTexto((await api.borrador(cobro.id)).mensaje)
+      escribir((await api.borrador(cobro.id)).mensaje)
     } catch (x) {
       setError((x as Error).message)
     } finally {
@@ -85,6 +98,7 @@ function Registro({ cobro, tipo, alCerrar }: { cobro: Cobro; tipo: 'recordar' | 
     setError('')
     try {
       await api.gestionar({ cobro_id: cobro.id, tipo: clase, detalle: texto.trim() })
+      borradores.delete(clave)
       actualizar()
       avisar(recordar ? 'Recordatorio registrado.' : 'Gestión registrada.')
       alCerrar()
@@ -108,7 +122,7 @@ function Registro({ cobro, tipo, alCerrar }: { cobro: Cobro; tipo: 'recordar' | 
         multiline
         maxLength={600}
         value={texto}
-        onChangeText={setTexto}
+        onChangeText={escribir}
         placeholder={recordar ? 'Escríbelo o pide un borrador' : 'Ej.: promete pagar el viernes'}
         style={{ minHeight: 120, textAlignVertical: 'top', paddingTop: 12 }}
       />

@@ -1,13 +1,15 @@
 import { File } from 'expo-file-system'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import * as ImagePicker from 'expo-image-picker'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Image, View } from 'react-native'
-import { esFecha, fechaCorta, MEDIOS, nombreMes, opcionCobro, pesos, soloDigitos } from '../../../compartido/formato'
+import { esFecha, fechaCorta, MEDIOS, nombreMes, opcionCobro, pesos, primeraFechaPago, revisarPagador, soloDigitos } from '../../../compartido/formato'
 import type { Cobro, Comprobante, Medio } from '../../../compartido/tipos'
 import { colores as c } from '../../../compartido/tokens'
 import { api, SERVIDOR, useCarga, useEntorno } from '../estado'
 import { Ayuda, Boton, Campo, e, Falla, Fila, Opcion, Pagina, Selector, T, Tarjeta, Titulo, Vacio } from '../piezas'
+
+type Leido = { datos: Comprobante; foto: string }
 
 const leerTodo = async () => {
   const [cobros, panel] = await Promise.all([api.cobros(), api.panel()])
@@ -24,6 +26,7 @@ const conGuiones = (texto: string) => {
 export function Pago({ cobroId }: { cobroId: string }) {
   const carga = useCarga(leerTodo)
   const { ir } = useEntorno()
+  const [traspaso, setTraspaso] = useState<Leido & { cobroId: string }>()
   return (
     <Pagina carga={carga} encabezado={<Titulo>Registrar pago</Titulo>}>
       {({ abiertos, hoy }) => {
@@ -38,7 +41,19 @@ export function Pago({ cobroId }: { cobroId: string }) {
               opciones={abiertos.map((x) => ({ id: x.id, texto: opcionCobro(x) }))}
               alElegir={(id) => ir('pago', id)}
             />
-            {cobro ? <Formulario cobro={cobro} hoy={hoy} /> : <Ayuda>Elige un arrendatario para ver el detalle de su cobro.</Ayuda>}
+            {cobro ? (
+              <Formulario
+                key={cobro.id}
+                cobro={cobro}
+                abiertos={abiertos}
+                hoy={hoy}
+                leido={traspaso?.cobroId === cobro.id ? traspaso : undefined}
+                alTraspasar={(id, leido) => {
+                  setTraspaso({ ...leido, cobroId: id })
+                  ir('pago', id)
+                }}
+              />
+            ) : <Ayuda>Elige un arrendatario para ver el detalle de su cobro.</Ayuda>}
           </>
         )
       }}
@@ -48,7 +63,13 @@ export function Pago({ cobroId }: { cobroId: string }) {
 
 type Lectura = { estado: 'leyendo' | 'lista' | 'error'; texto: string; foto?: string }
 
-function Formulario({ cobro, hoy }: { cobro: Cobro; hoy: string }) {
+function Formulario({ cobro, abiertos, hoy, leido, alTraspasar }: {
+  cobro: Cobro
+  abiertos: Cobro[]
+  hoy: string
+  leido?: Leido
+  alTraspasar: (cobroId: string, leido: Leido) => void
+}) {
   const { actualizar, avisar, ir } = useEntorno()
   const [monto, setMonto] = useState(pesos(cobro.saldo))
   const [fecha, setFecha] = useState(alReves(hoy))
@@ -60,10 +81,14 @@ function Formulario({ cobro, hoy }: { cobro: Cobro; hoy: string }) {
   const valor = soloDigitos(monto)
   const falta = cobro.saldo - valor
   const iso = alReves(fecha)
-  const fechaValida = esFecha(iso) && iso <= hoy
+  const minima = primeraFechaPago(cobro.vence)
+  const fechaValida = esFecha(iso) && iso <= hoy && iso >= minima
+  const [comprobante, setComprobante] = useState<Leido>()
+  const ajeno = comprobante && revisarPagador(comprobante.datos.pagador, comprobante.datos.monto, cobro, abiertos)
   const leyendo = lectura?.estado === 'leyendo'
 
   const usar = (k: Comprobante, foto: string) => {
+    setComprobante(k.es_comprobante ? { datos: k, foto } : undefined)
     if (!k.es_comprobante) {
       setLectura({ estado: 'error', foto, texto: 'La imagen no parece un comprobante de pago. Prueba con otra o completa los datos a mano.' })
       return
@@ -84,7 +109,13 @@ function Formulario({ cobro, hoy }: { cobro: Cobro; hoy: string }) {
     })
   }
 
+  // Al cambiar de cobro, el comprobante ya leído llega con el formulario nuevo.
+  useEffect(() => {
+    if (leido) usar(leido.datos, leido.foto)
+  }, [])
+
   const leer = async (uri: string, ancho?: number, alto?: number) => {
+    setComprobante(undefined)
     setLectura({ estado: 'leyendo', texto: 'Leyendo el comprobante…', foto: uri })
     try {
       // 1.600 px bastan para leer el texto y suben rápido con datos móviles.
@@ -148,11 +179,19 @@ function Formulario({ cobro, hoy }: { cobro: Cobro; hoy: string }) {
       ) : (
         <Boton chico tipo="secundario" texto="Probar con un comprobante de ejemplo" alTocar={() => leer(`${SERVIDOR}/comprobante-ejemplo.png`)} />
       )}
+      {ajeno && (
+        <View accessibilityLiveRegion="assertive" style={{ gap: 10, padding: 12, borderRadius: 12, backgroundColor: c.alertaSuave }}>
+          <T tam={14} color="#7C2D12">
+            {`El comprobante es de ${ajeno.pagador}, pero elegiste a ${cobro.arrendatario}.${ajeno.sugerido ? '' : ' Guárdalo solo si pagó por esa persona.'}`}
+          </T>
+          {ajeno.sugerido && <Boton chico texto={`Cambiar a ${ajeno.sugerido.arrendatario}`} alTocar={() => alTraspasar(ajeno.sugerido!.id, comprobante)} />}
+        </View>
+      )}
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <Campo etiqueta="Monto recibido" keyboardType="number-pad" value={monto} onChangeText={(t) => setMonto(/\d/.test(t) ? pesos(soloDigitos(t)) : '')} />
         <Campo etiqueta="Fecha de pago" keyboardType="number-pad" placeholder="DD-MM-AAAA" value={fecha} onChangeText={(t) => setFecha(conGuiones(t))} />
       </View>
-      {!fechaValida && <Falla>Escribe una fecha real, hasta el {alReves(hoy)}.</Falla>}
+      {!fechaValida && <Falla>Escribe una fecha entre el {alReves(minima)} y el {alReves(hoy)}.</Falla>}
       <T peso={600} tam={13}>Medio de pago</T>
       <View style={e.rejilla}>
         {MEDIOS.map(([k, nombre]) => <Opcion key={k} texto={nombre} activa={k === medio} alTocar={() => setMedio(k)} />)}

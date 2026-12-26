@@ -70,7 +70,7 @@ export function App() {
       <main>
         {!enLinea && <p className="franja" role="status">Sin conexión. Ves los últimos datos guardados.</p>}
         {pantalla === 'propiedad' ? <Propiedad key={id} id={id} />
-          : pantalla === 'pago' ? <Pago key={id} cobroId={id} />
+          : pantalla === 'pago' ? <Pago cobroId={id} />
           : pantalla === 'cobranza' ? <Cobranza />
           : pantalla === 'tablero' ? <Tablero />
           : <Inicio />}

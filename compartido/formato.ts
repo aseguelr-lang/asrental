@@ -21,6 +21,31 @@ export const esFecha = (texto: string) => {
   return /^\d{4}-\d{2}-\d{2}$/.test(texto) && !Number.isNaN(d.getTime()) && d.toISOString().startsWith(texto)
 }
 
+/** El servidor rechaza pagos anteriores a este día: casi siempre es un año mal escrito. */
+export const primeraFechaPago = (vence: string) => {
+  const d = new Date(`${vence}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() - 60)
+  return d.toISOString().slice(0, 10)
+}
+
+const palabras = (nombre: string) =>
+  nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter((p) => p.length > 2)
+const mismaPersona = (a: string, b: string) => {
+  const otras = palabras(b)
+  return palabras(a).filter((p) => otras.includes(p)).length >= 2
+}
+
+/** Compara a quien pagó, según el comprobante, con el cobro elegido. Puede pagar un tercero, así que solo avisa. */
+export function revisarPagador(pagador: string | null, monto: number | null, elegido: Cobro, abiertos: Cobro[]) {
+  if (!pagador || mismaPersona(pagador, elegido.arrendatario)) return undefined
+  const suyos = abiertos.filter((c) => mismaPersona(pagador, c.arrendatario))
+  return { pagador, sugerido: suyos.find((c) => c.saldo === monto) ?? suyos.find((c) => c.saldo >= (monto ?? 0)) }
+}
+
+/** La lista llega por días de atraso; el orden por monto responde quién debe más. */
+export const ordenar = (cobros: Cobro[], por: 'atraso' | 'monto') =>
+  por === 'monto' ? [...cobros].sort((a, b) => b.saldo - a.saldo) : cobros
+
 export const MEDIOS: [Medio, string][] = [
   ['transferencia', 'Transferencia'], ['deposito', 'Depósito'], ['efectivo', 'Efectivo'], ['cheque', 'Cheque'],
 ]

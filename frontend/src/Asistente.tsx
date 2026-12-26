@@ -5,6 +5,19 @@ import type { Fragmento } from '../../compartido/tipos'
 import { api, useEntorno } from './estado'
 import { Hoja, Icono } from './piezas'
 
+/** El servidor recuerda la sesión al recargar la página; la conversación visible también debe seguir ahí. */
+const mensajesGuardados = (): Mensaje[] => {
+  try {
+    const guardados: Mensaje[] = JSON.parse(sessionStorage.getItem('mensajes') ?? '[]')
+    return guardados.map((m) => ({
+      ...(m.listo ? m : aplicar(m, { tipo: 'error', mensaje: 'La respuesta se cortó. Intenta de nuevo.' })),
+      acciones: m.acciones.map((a) => (a.estado === 'enviando' ? { ...a, estado: 'pendiente' } : a)),
+    }))
+  } catch {
+    return []
+  }
+}
+
 const nuevaSesion = () => {
   const id = crypto.randomUUID()
   sessionStorage.setItem('sesion', id)
@@ -20,10 +33,10 @@ interface Props {
 /** La conversación vive aquí, fuera de la hoja, para que siga al cambiar de pantalla o cerrar el panel. */
 export function Asistente({ abierto, alCerrar, pedido }: Props) {
   const { actualizar } = useEntorno()
-  const [mensajes, setMensajes] = useState<Mensaje[]>([])
+  const [mensajes, setMensajes] = useState(mensajesGuardados)
   const [ocupado, setOcupado] = useState(false)
   const sesion = useRef(sessionStorage.getItem('sesion') ?? nuevaSesion())
-  const siguiente = useRef(0)
+  const siguiente = useRef(mensajes.reduce((n, m) => Math.max(n, m.id), -1) + 1)
   const enCurso = useRef(false)
   const atendido = useRef(0)
 
@@ -48,6 +61,8 @@ export function Asistente({ abierto, alCerrar, pedido }: Props) {
       setOcupado(false)
     }
   }
+
+  useEffect(() => sessionStorage.setItem('mensajes', JSON.stringify(mensajes)), [mensajes])
 
   useEffect(() => {
     if (pedido && pedido.n !== atendido.current) {

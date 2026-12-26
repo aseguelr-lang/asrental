@@ -23,7 +23,7 @@ Tarea final del Certificado Profesional en AI Context & Vibe Engineering 2026. L
 | 2. RAG | [rag/](rag/), [eval/preguntas_rag.csv](eval/preguntas_rag.csv) |
 | 3. Multimodal y diseño | [assets/](assets/), [docs/identidad.md](docs/identidad.md) |
 | 4. Agente | [backend/](backend/), [eval/casos_agente.json](eval/casos_agente.json) |
-| 5. Interfaz | [docs/vibe.md](docs/vibe.md), [docs/prueba_usuarios.md](docs/prueba_usuarios.md) (**pendiente**) |
+| 5. Interfaz | [docs/vibe.md](docs/vibe.md), [docs/prueba_usuarios.md](docs/prueba_usuarios.md) (**pendiente**), [ensayo simulado](docs/ensayo_simulado.md) |
 | 5. GitHub y Docker | [Dockerfile](Dockerfile), [.github/workflows/](.github/workflows/) |
 | 6. Web | [frontend/](frontend/) |
 | 7. Móvil | [mobile/](mobile/) |

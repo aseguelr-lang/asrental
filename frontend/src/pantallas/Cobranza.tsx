@@ -1,14 +1,18 @@
 import { type FormEvent, useState } from 'react'
-import { fechaCorta, GESTIONES, nombreGestion, nombreMes, pesos, plural } from '../../../compartido/formato'
+import { fechaCorta, GESTIONES, nombreGestion, nombreMes, ordenar, pesos, plural } from '../../../compartido/formato'
 import type { Cobro, TipoGestion } from '../../../compartido/tipos'
 import { api, useCarga, useEntorno } from '../estado'
 import { Datos, Estado, Hoja, Icono, Vacio } from '../piezas'
+
+/** Lo escrito se conserva si la hoja se cierra sin guardar. */
+const borradores = new Map<string, string>()
 
 export function Cobranza() {
   const carga = useCarga(api.cobranza)
   const { preguntar } = useEntorno()
   const [recordar, setRecordar] = useState<Cobro>()
   const [gestionar, setGestionar] = useState<Cobro>()
+  const [orden, setOrden] = useState<'atraso' | 'monto'>('atraso')
   return (
     <>
       <h1>Cobranza</h1>
@@ -30,9 +34,15 @@ export function Cobranza() {
                   Pedir prioridades al asistente
                 </button>
               </section>
-              <h2>Por días de atraso</h2>
+              <div className="orden" role="group" aria-label="Ordenar">
+                <h2>Ordenar por</h2>
+                <div className="segmentos">
+                  <button aria-pressed={orden === 'atraso'} onClick={() => setOrden('atraso')}>Días de atraso</button>
+                  <button aria-pressed={orden === 'monto'} onClick={() => setOrden('monto')}>Monto</button>
+                </div>
+              </div>
               <ul className="pila">
-                {morosos.map((c) => (
+                {ordenar(morosos, orden).map((c) => (
                   <li key={c.id} className="tarjeta">
                     <div className="titular">
                       <span><strong>{c.arrendatario}</strong><small>{c.direccion} · {nombreMes(c.mes)}{c.multa > 0 && ' · incluye multa'}</small></span>
@@ -40,7 +50,7 @@ export function Cobranza() {
                     </div>
                     <p className="ultima">
                       {c.gestiones[0]
-                        ? `Última gestión: ${nombreGestion(c.gestiones[0].tipo).toLowerCase()}, ${fechaCorta(c.gestiones[0].fecha)}. ${c.gestiones[0].detalle}`
+                        ? `Última gestión: ${nombreGestion(c.gestiones[0].tipo)}, ${fechaCorta(c.gestiones[0].fecha)}. ${c.gestiones[0].detalle}`
                         : 'Sin gestiones registradas.'}
                     </p>
                     <div className="acciones">
@@ -61,6 +71,15 @@ export function Cobranza() {
   )
 }
 
+function useBorrador(clave: string) {
+  const [texto, setTexto] = useState(borradores.get(clave) ?? '')
+  const cambiar = (t: string) => {
+    borradores.set(clave, t)
+    setTexto(t)
+  }
+  return [texto, cambiar] as const
+}
+
 function useGuardar(alCerrar: () => void) {
   const { actualizar, avisar } = useEntorno()
   const [guardando, setGuardando] = useState(false)
@@ -71,6 +90,7 @@ function useGuardar(alCerrar: () => void) {
     try {
       await api.gestionar({ cobro_id, tipo, detalle: detalle.trim() })
       actualizar()
+      borradores.delete(cobro_id + (tipo === 'whatsapp'))
       avisar(listo)
       alCerrar()
     } catch (e) {
@@ -82,7 +102,7 @@ function useGuardar(alCerrar: () => void) {
 }
 
 function Recordatorio({ cobro, alCerrar }: { cobro: Cobro; alCerrar: () => void }) {
-  const [texto, setTexto] = useState('')
+  const [texto, setTexto] = useBorrador(cobro.id + true)
   const [redactando, setRedactando] = useState(false)
   const [falla, setFalla] = useState('')
   const { guardando, error, guardar } = useGuardar(alCerrar)
@@ -123,7 +143,7 @@ function Recordatorio({ cobro, alCerrar }: { cobro: Cobro; alCerrar: () => void 
 
 function Gestion({ cobro, alCerrar }: { cobro: Cobro; alCerrar: () => void }) {
   const [tipo, setTipo] = useState<TipoGestion>('llamada')
-  const [detalle, setDetalle] = useState('')
+  const [detalle, setDetalle] = useBorrador(cobro.id + false)
   const { guardando, error, guardar } = useGuardar(alCerrar)
   const enviar = (e: FormEvent) => {
     e.preventDefault()
