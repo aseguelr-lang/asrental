@@ -11,15 +11,20 @@ cd "$(dirname "$0")/.."
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
   secretmanager.googleapis.com aiplatform.googleapis.com --project "$PROYECTO"
 
-# Cuenta propia de la app: solo puede llamar al modelo y leer su secreto.
-gcloud iam service-accounts describe "$CUENTA" --project "$PROYECTO" >/dev/null 2>&1 ||
-  gcloud iam service-accounts create asrental-app --display-name "ASRental en Cloud Run" --project "$PROYECTO"
-for intento in 1 2 3 4 5; do  # Una cuenta recién creada tarda unos segundos en existir para IAM.
-  gcloud projects add-iam-policy-binding "$PROYECTO" --member "serviceAccount:$CUENTA" \
-    --role roles/aiplatform.user --condition None --quiet >/dev/null && break
-  [ "$intento" = 5 ] && exit 1
-  sleep 5
-done
+# Dos cuentas propias y acotadas: la de la app solo llama al modelo y lee su secreto; la otra solo construye.
+crear_cuenta() {  # nombre, descripción, rol
+  local cuenta="$1@$PROYECTO.iam.gserviceaccount.com"
+  gcloud iam service-accounts describe "$cuenta" --project "$PROYECTO" >/dev/null 2>&1 ||
+    gcloud iam service-accounts create "$1" --display-name "$2" --project "$PROYECTO"
+  for intento in 1 2 3 4 5; do  # Una cuenta recién creada tarda unos segundos en existir para IAM.
+    gcloud projects add-iam-policy-binding "$PROYECTO" --member "serviceAccount:$cuenta" --role "$3" \
+      --condition None --quiet >/dev/null && return
+    sleep 5
+  done
+  return 1
+}
+crear_cuenta asrental-app "ASRental en Cloud Run" roles/aiplatform.user
+crear_cuenta asrental-build "Construye la imagen de ASRental" roles/run.builder
 
 secretos=()
 if gcloud secrets versions describe latest --secret "$SECRETO" --project "$PROYECTO" >/dev/null 2>&1; then
@@ -32,6 +37,7 @@ fi
 
 # Una sola instancia acota el costo y permite funcionar también sin Redis.
 gcloud run deploy asrental --source . --project "$PROYECTO" --region "$REGION" --service-account "$CUENTA" \
+  --build-service-account "projects/$PROYECTO/serviceAccounts/asrental-build@$PROYECTO.iam.gserviceaccount.com" \
   --allow-unauthenticated --min-instances 0 --max-instances 1 --memory 512Mi --timeout 120 \
   --set-env-vars "GOOGLE_CLOUD_PROJECT=$PROYECTO,GOOGLE_CLOUD_LOCATION=global" ${secretos[@]+"${secretos[@]}"} --quiet
 
