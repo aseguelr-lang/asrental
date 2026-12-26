@@ -11,7 +11,9 @@ from . import config
 PREFIJO = "asrental:"
 TTL_SESION = 60 * 60 * 6
 TTL_ACCION = 60 * 10
+TTL_DEMO = 60 * 60 * 24
 MAX_TURNOS = 12
+MAX_MEDICIONES = 2000
 
 
 class Almacen:
@@ -31,7 +33,21 @@ class Almacen:
 
     # Listas de dominio
     def agregar(self, lista: str, dato: dict) -> None:
-        self.r.rpush(PREFIJO + lista, json.dumps(dato, ensure_ascii=False))
+        """Los registros de la demo pública se borran tras un día sin cambios."""
+        with self.r.pipeline() as p:
+            p.rpush(PREFIJO + lista, json.dumps(dato, ensure_ascii=False))
+            p.expire(PREFIJO + lista, TTL_DEMO)
+            p.execute()
+
+    def reiniciar_demo(self) -> None:
+        self.r.delete(PREFIJO + "pagos", PREFIJO + "gestiones")
+
+    def medir(self, tipo: str, dato: dict) -> None:
+        clave = f"{PREFIJO}medicion:{tipo}"
+        with self.r.pipeline() as p:
+            p.rpush(clave, json.dumps(dato))
+            p.ltrim(clave, -MAX_MEDICIONES, -1)
+            p.execute()
 
     def listar(self, lista: str) -> list[dict]:
         return [json.loads(x) for x in self.r.lrange(PREFIJO + lista, 0, -1)]
