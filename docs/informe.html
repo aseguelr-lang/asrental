@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>ASRental: informe final</title>
+<style>
+@page { size: Letter; margin: 17mm 18mm; }
+body { font: 10pt/1.42 Inter, Arial, sans-serif; color: #10231F; margin: 0; }
+h1 { font-size: 21pt; margin: 0; } h2 { font-size: 13pt; margin: 13pt 0 4pt; color: #0A5C4C; break-after: avoid; }
+p { margin: 0 0 6pt; } ul { margin: 0 0 6pt; padding-left: 14pt; } li { margin-bottom: 2pt; }
+a { color: #0E7C66; } .sub { color: #52645F; margin-bottom: 8pt; }
+table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4pt 0 8pt; } tr, figure { break-inside: avoid; }
+th { text-align: left; color: #52645F; border-bottom: 1pt solid #10231F; padding: 3pt 6pt 3pt 0; }
+td { border-bottom: .5pt solid #C7D3CF; padding: 3.5pt 6pt 3.5pt 0; vertical-align: top; }
+figure { margin: 6pt 0; } figcaption { font-size: 8.5pt; color: #52645F; margin-top: 3pt; }
+.fotos { display: flex; gap: 12pt; align-items: flex-start; } .fotos figure { flex: 1; } .fotos img { width: 100%; border: .5pt solid #C7D3CF; border-radius: 6pt; display: block; }
+</style>
+<h1>ASRental</h1>
+<p class="sub">Tarea final · Certificado Profesional en AI Context &amp; Vibe Engineering 2026 · ASR<br>
+<a href="https://asrental-1052849049828.us-central1.run.app">asrental-1052849049828.us-central1.run.app</a> · <a href="https://github.com/aseguelr-lang/asrental">github.com/aseguelr-lang/asrental</a></p>
+
+<h2>Problema</h2>
+<p>Un corredor que administra varias propiedades reparte su día entre planillas, WhatsApp y contratos en PDF. Le cuesta saber quién debe, qué regla se aplica a cada contrato y qué gestión ya se hizo. ASRental reúne el estado de los arriendos en 4 pantallas (Inicio, Propiedad, Pago y Cobranza) y agrega un asistente que consulta los cobros, cita el contrato o la política que corresponde y deja la gestión lista para que el corredor la confirme. Todos los datos, personas y documentos son sintéticos.</p>
+
+<h2>Arquitectura</h2>
+<figure>
+<svg viewBox="0 0 720 232" width="100%" role="img" aria-label="La web y la app Android llaman a una API en Cloud Run, que usa Gemini, Redis y Secret Manager" font-family="Inter, Arial, sans-serif" font-size="12.5">
+<defs><marker id="f" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="#52645F"/></marker></defs>
+<g fill="#fff" stroke="#0E7C66" stroke-width="1.4">
+<rect x="1" y="38" width="150" height="56" rx="9"/><rect x="1" y="138" width="150" height="56" rx="9"/></g>
+<rect x="205" y="14" width="292" height="204" rx="12" fill="#E5F4EF"/>
+<g fill="#fff" stroke="#0E7C66" stroke-width="1.4"><rect x="221" y="88" width="104" height="56" rx="9"/><rect x="373" y="48" width="110" height="56" rx="9"/><rect x="373" y="138" width="110" height="56" rx="9"/></g>
+<g fill="#fff" stroke="#10231F" stroke-width="1.2"><rect x="556" y="14" width="162" height="56" rx="9"/><rect x="556" y="88" width="162" height="56" rx="9"/><rect x="556" y="162" width="162" height="56" rx="9"/></g>
+<g stroke="#52645F" stroke-width="1.3" fill="none" marker-end="url(#f)"><path d="M151 66 219 104"/><path d="M151 166 219 128"/><path d="M325 106 371 82"/><path d="M325 128 371 156"/><path d="M428 104V136"/><path d="M483 68 554 46"/><path d="M483 158 554 122"/><path d="M325 136 C345 212 420 208 554 194"/></g>
+<g text-anchor="middle" fill="#10231F"><text x="76" y="62" font-weight="700">Web</text><text x="76" y="80">React, PWA</text><text x="76" y="162" font-weight="700">Android</text><text x="76" y="180">Expo, APK</text>
+<text x="222" y="34" text-anchor="start" fill="#0A5C4C" font-weight="700">Cloud Run · un contenedor</text>
+<text x="273" y="112" font-weight="700">API</text><text x="273" y="130">FastAPI, SSE</text><text x="428" y="72" font-weight="700">Agente</text><text x="428" y="90">5 herramientas</text><text x="428" y="162" font-weight="700">RAG</text><text x="428" y="180">17 documentos</text>
+<text x="637" y="38" font-weight="700">Gemini: respuestas</text><text x="637" y="56">3.5 Flash-Lite</text><text x="637" y="112" font-weight="700">Gemini: embeddings</text><text x="637" y="130">búsqueda por sentido</text><text x="637" y="186" font-weight="700">Redis</text><text x="637" y="204">sesión y propuestas</text></g></svg>
+<figcaption>Las dos apps comparten el backend, los tipos y los colores. Cloud Run se identifica con su cuenta de servicio, así que no existe una clave del modelo. La dirección de Redis se lee desde Secret Manager.</figcaption>
+</figure>
+
+<h2>Una decisión por sesión</h2>
+<table>
+<tr><th style="width:19%">Sesión</th><th style="width:37%">Decisión</th><th>Por qué</th></tr>
+<tr><td>1. Prompts</td><td>Gemini 3.5 Flash-Lite en vez de 3.8 Flash</td><td>Ambos aprobaron 12 de 12 casos. Flash-Lite tardó 6,2 s por caso contra 16,3 s y costó cerca de diez veces menos.</td></tr>
+<tr><td>2. RAG</td><td>Un fragmento por sección y búsqueda por palabras más embeddings</td><td>Cada sección tiene una sola regla y se puede citar con precisión.</td></tr>
+<tr><td>3. Multimodal</td><td>Leer la foto del comprobante</td><td>Evita copiar montos a mano, que es donde se cometen errores. El corredor revisa antes de guardar.</td></tr>
+<tr><td>4. Agente</td><td>El agente propone y la persona confirma</td><td>Un pago mal registrado cuesta más que un toque adicional. Cada propuesta vence a los 10 minutos y se usa una sola vez.</td></tr>
+<tr><td>5. Interfaz y despliegue</td><td>El asistente es un panel, no una quinta pantalla</td><td>La duda aparece mientras se mira un cobro o un contrato.</td></tr>
+<tr><td>6. Web</td><td>La API entrega también la web, desde un solo contenedor</td><td>Una dirección, un despliegue y ningún permiso entre dominios.</td></tr>
+<tr><td>7. Móvil</td><td>Android con Expo, construido en GitHub Actions</td><td>Genera un APK instalable sin depender de una cuenta de tienda.</td></tr>
+<tr><td>8. Operación</td><td>Tope diario de tokens dentro de la app</td><td>Una alerta de facturación avisa tarde; el tope corta el gasto.</td></tr>
+</table>
+
+<h2>Métricas</h2>
+<table>
+<tr><th>Qué se midió</th><th>Resultado</th><th>Meta</th></tr>
+<tr><td>Preguntas respondidas con cita al documento correcto</td><td>10 de 10</td><td>8 de 10</td></tr>
+<tr><td>Casos del agente aprobados</td><td>12 de 12</td><td>9 de 12</td></tr>
+<tr><td>Lecturas con 20 usuarios simultáneos, percentil 95</td><td>286 ms, sin fallas en 6.042 solicitudes</td><td>Menos de 1 s</td></tr>
+<tr><td>Turno del asistente en el servidor, percentil 95</td><td>4,7 s en 24 turnos</td><td>Menos de 15 s</td></tr>
+<tr><td>Costo por conversación de 5 turnos</td><td>USD 0,008</td><td>—</td></tr>
+<tr><td>Costo mensual por corredor (10 conversaciones al día)</td><td>USD 2,3; tope actual de USD 38 en el peor caso</td><td>—</td></tr>
+</table>
+<p>Son mediciones del 25 de diciembre de 2026, con pocos casos y datos sintéticos: sirven para comparar versiones, no para asegurar el mismo resultado con usuarios reales. En una primera prueba de carga falló el 6% de las lecturas al abrir una conexión nueva por solicitud; no se repitió al reutilizarlas y la causa no quedó demostrada.</p>
+
+<div class="fotos"><!--FOTOS--></div>
+
+<h2>Aprendizajes</h2>
+<ul>
+<li><b>Medir encontró errores que la demo no mostraba.</b> El agente completaba por su cuenta la fecha y el medio de un pago. Se corrigió el prompt y ahora los pregunta.</li>
+<li><b>Un fragmento necesita contexto propio.</b> La cláusula de multas no decía de quién era el contrato y la búsqueda no la encontraba. Bastó con incluir al arrendatario en el título.</li>
+<li><b>La evaluación también se equivoca.</b> Una respuesta correcta se marcó como mala porque la revisión exigía una frase exacta.</li>
+<li><b>Compartir código entre la web y Android evitó diferencias</b> en montos, fechas, citas y mensajes de error.</li>
+</ul>
+
+<h2>Qué quedó pendiente</h2>
+<ul>
+<!--PENDIENTES-->
+</ul>
+</html>

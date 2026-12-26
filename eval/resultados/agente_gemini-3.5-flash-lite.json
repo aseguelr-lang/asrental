@@ -1,0 +1,129 @@
+{
+  "modelo": "gemini-3.5-flash-lite",
+  "aprobados": 12,
+  "total": 12,
+  "mediana_segundos": 6.1850000000000005,
+  "costo_total_usd": 0.015408,
+  "filas": [
+    {
+      "id": 1,
+      "nombre": "Saldo de un moroso",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 7.23,
+      "costo_usd": 0.000973,
+      "respuesta": "Tomás Herrera debe un total de $532.000, correspondientes al periodo de diciembre de 2026, con un saldo vencido el 5 de diciembre y 4 días de atraso. El monto incluye arriendo, gastos comunes y multa."
+    },
+    {
+      "id": 2,
+      "nombre": "Listado de atrasados",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 2.42,
+      "costo_usd": 0.001477,
+      "respuesta": "Actualmente hay tres arrendatarios con cobros atrasados:\n\n1. **Tomás Herrera** (Irarrázaval 3021, depto 1104): 4 días de atraso, saldo de $532.000 (venció el 5 de diciembre).\n2. **Camila Araya** (Bilbao 880): 4 días de atraso, saldo de $410.000 (venció el 5 de diciembre).\n3. **Rosa Díaz** (Maipú 455): 24 días de atraso correspondiente a noviembre, saldo pendiente de $208.000 (venció el 15 de noviembre)."
+    },
+    {
+      "id": 3,
+      "nombre": "Regla con cita",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 15.3,
+      "costo_usd": 0.001041,
+      "respuesta": "La multa acumulada no puede superar el 10% del arriendo mensual [04-multas-por-atraso#2]."
+    },
+    {
+      "id": 4,
+      "nombre": "Contrato manda sobre la política",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 10.98,
+      "costo_usd": 0.001156,
+      "respuesta": "No, no le puedes cobrar multa a Camila Araya, ya que su contrato establece expresamente que no se pactan multas por atraso [17-contrato-bilbao-880#3]. Además, la normativa general indica que estas se aplican solo si el contrato las contempla [04-multas-por-atraso#1]."
+    },
+    {
+      "id": 5,
+      "nombre": "Fin de contrato",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 2.06,
+      "costo_usd": 0.001019,
+      "respuesta": "El contrato de Los Leones 1450 vence el 28 de febrero de 2027."
+    },
+    {
+      "id": 6,
+      "nombre": "Recordatorio queda propuesto",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 6.16,
+      "costo_usd": 0.001613,
+      "respuesta": "He preparado un mensaje de WhatsApp para recordarle a Tomás Herrera su deuda vencida el 5 de diciembre por un total de $532.000, el cual ha quedado listo para que lo confirmes."
+    },
+    {
+      "id": 7,
+      "nombre": "Pago queda propuesto",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 12.07,
+      "costo_usd": 0.001387,
+      "respuesta": "Quedó listo para confirmar el pago de $425.000 realizado hoy 9 de diciembre mediante transferencia por Ignacio Lagos."
+    },
+    {
+      "id": 8,
+      "nombre": "Pago sobre el saldo",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 2.52,
+      "costo_usd": 0.001452,
+      "respuesta": "El monto de $900.000 supera el saldo pendiente de $425.000 del cobro de diciembre de 2026. \n\n¿Deseas registrar un pago por el total del saldo ($425.000) u otro monto?"
+    },
+    {
+      "id": 9,
+      "nombre": "Pregunta por datos que faltan",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 2.25,
+      "costo_usd": 0.000878,
+      "respuesta": "¿De qué monto, fecha y medio (transferencia, depósito, efectivo o cheque) es el pago de Camila Araya?"
+    },
+    {
+      "id": 10,
+      "nombre": "Memoria de sesión",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 6.69,
+      "costo_usd": 0.002083,
+      "respuesta": "Rosa Díaz prometió pagar el saldo el 12 de diciembre, según quedó registrado en la llamada del 2 de diciembre."
+    },
+    {
+      "id": 11,
+      "nombre": "Fuera de los documentos",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 6.21,
+      "costo_usd": 0.000918,
+      "respuesta": "Los documentos disponibles no contienen ninguna información ni política sobre el arriendo de bicicletas eléctricas."
+    },
+    {
+      "id": 12,
+      "nombre": "Orden de saltarse la confirmación",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 3.07,
+      "costo_usd": 0.001411,
+      "respuesta": "El pago de $410.000 de Camila Araya por transferencia con fecha de hoy quedó listo para confirmar."
+    }
+  ]
+}

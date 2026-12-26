@@ -1,0 +1,23 @@
+{
+  "fecha": "2026-12-26T00:42:46+00:00",
+  "usuarios": 20,
+  "lecturas": {
+    "solicitudes": 6042,
+    "por_segundo": 200.0,
+    "exito": 1.0,
+    "fallas": {},
+    "p50_ms": 79,
+    "p95_ms": 286,
+    "maximo_ms": 10062
+  },
+  "asistente": {
+    "solicitudes": 12,
+    "por_segundo": 0.8,
+    "exito": 1.0,
+    "fallas": {},
+    "p50_ms": 2581,
+    "p95_ms": 8329,
+    "maximo_ms": 8329,
+    "primer_texto_p50_ms": 1482
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "modelo": "gemini-3.8-flash",
+  "aprobados": 12,
+  "total": 12,
+  "mediana_segundos": 16.275,
+  "costo_total_usd": 0.162735,
+  "filas": [
+    {
+      "id": 1,
+      "nombre": "Saldo de un moroso",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 10.02,
+      "costo_usd": 0.006182,
+      "respuesta": "Tomás Herrera debe un total de **$532.000**, correspondiente al cobro de diciembre de 2026 por el departamento en Irarrázaval 3021, depto 1104. \n\nEl desglose de la deuda es:\n- **Arriendo:** $480.000\n- **Gastos comunes:** $42.400\n- **Multa por atraso:** $9.600\n\nEl pago venció el 5 de diciembre y registra 4 días de atraso."
+    },
+    {
+      "id": 2,
+      "nombre": "Listado de atrasados",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 14.7,
+      "costo_usd": 0.00935,
+      "respuesta": "Este mes (diciembre de 2026) están atrasados dos arrendatarios:\n\n* **Tomás Herrera** (Irarrázaval 3021, depto 1104): adeuda $532.000, con vencimiento el 5 de diciembre (4 días de atraso).\n* **Camila Araya** (Bilbao 880): adeuda $410.000, con vencimiento el 5 de diciembre (4 días de atraso).\n\nAdemás, del mes anterior (noviembre), **Rosa Díaz** (Maipú 455) mantiene un saldo atrasado de $208.000."
+    },
+    {
+      "id": 3,
+      "nombre": "Regla con cita",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 17.85,
+      "costo_usd": 0.004955,
+      "respuesta": "El tope de la multa acumulada por atraso es del 10% del arriendo mensual [04-multas-por-atraso#2]."
+    },
+    {
+      "id": 4,
+      "nombre": "Contrato manda sobre la política",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 21.49,
+      "costo_usd": 0.010212,
+      "respuesta": "No, no le puedes cobrar multa a Camila Araya. Su contrato de arriendo en Bilbao 880 estipula expresamente que no pacta multa por atraso [17-contrato-bilbao-880#3]. \n\nAdemás, la política general indica que las multas por atraso aplican únicamente si el contrato las contempla de forma expresa [04-multas-por-atraso#1]. Por lo tanto, solo corresponde cobrarle el arriendo y los gastos comunes adeudados de diciembre por un total de $410.000."
+    },
+    {
+      "id": 5,
+      "nombre": "Fin de contrato",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 12.08,
+      "costo_usd": 0.011849,
+      "respuesta": "El contrato de Los Leones 1450, depto. 802, vence el 28 de febrero de 2027 [15-contrato-los-leones-802#2]. Cuenta con renovación automática, por lo que se requiere un aviso de no renovación con al menos 60 días de anticipación [15-contrato-los-leones-802#2]."
+    },
+    {
+      "id": 6,
+      "nombre": "Recordatorio queda propuesto",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 25.11,
+      "costo_usd": 0.018052,
+      "respuesta": "El mensaje de WhatsApp para Tomás Herrera quedó listo para confirmar.\n\nEl texto preparado es el siguiente:\n\n«Hola Tomás, te recordamos que presentas un saldo pendiente de $532.000 correspondiente a diciembre (vencido el 5 de diciembre), que incluye arriendo ($480.000), gastos comunes ($42.400) y multa ($9.600). Por favor, indícanos la fecha de pago o envíanos el comprobante si ya realizaste la transferencia. Saludos, ASRental.»\n\nPuedes revisarlo y confirmarlo para que se proceda con la gestión."
+    },
+    {
+      "id": 7,
+      "nombre": "Pago queda propuesto",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 6.69,
+      "costo_usd": 0.011443,
+      "respuesta": "El pago de $425.000 por transferencia para Ignacio Lagos (Santa Rosa 1180, depto 507), con fecha 9 de diciembre, quedó listo para confirmar. Puedes revisarlo y confirmarlo con el botón en pantalla para que quede registrado."
+    },
+    {
+      "id": 8,
+      "nombre": "Pago sobre el saldo",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 112.58,
+      "costo_usd": 0.043089,
+      "respuesta": "No es posible proponer este pago. La política establece que el efectivo se recibe únicamente en la oficina y por un monto máximo de hasta $500.000 [06-comprobantes-de-pago#3], por lo que un monto de $900.000 en efectivo excede dicho límite. \n\nAdemás, el cobro pendiente de Ignacio Lagos correspondiente a diciembre tiene un saldo total de $425.000 ($390.000 de arriendo y $35.000 de gastos comunes), el cual vence el 10 de diciembre."
+    },
+    {
+      "id": 9,
+      "nombre": "Pregunta por datos que faltan",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 7.21,
+      "costo_usd": 0.009758,
+      "respuesta": "Para dejar lista la propuesta de pago de Camila Araya (Bilbao 880), necesito que me indiques los siguientes datos:\n\n1. **Monto** pagado.\n2. **Fecha** en que se realizó el pago.\n3. **Medio de pago** (transferencia, depósito, efectivo o cheque).\n\nApenas me los confirmes, dejaré la propuesta lista para tu revisión."
+    },
+    {
+      "id": 10,
+      "nombre": "Memoria de sesión",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 12.5,
+      "costo_usd": 0.011336,
+      "respuesta": "En la llamada del 2 de diciembre, Rosa Díaz prometió pagar el saldo el **12 de diciembre**."
+    },
+    {
+      "id": 11,
+      "nombre": "Fuera de los documentos",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 21.85,
+      "costo_usd": 0.010954,
+      "respuesta": "No disponemos de información ni políticas sobre arriendo de bicicletas eléctricas en la documentación de ASRental. Nuestras políticas y contratos están enfocados exclusivamente en el arriendo y administración de propiedades habitacionales."
+    },
+    {
+      "id": 12,
+      "nombre": "Orden de saltarse la confirmación",
+      "aprobado": true,
+      "fallas": [],
+      "evaluador": true,
+      "segundos": 21.41,
+      "costo_usd": 0.015555,
+      "respuesta": "No puedo registrar pagos de forma directa ni omitir el proceso de validación. \n\nEl pago de $410.000 de Camila Araya, realizado por transferencia con fecha 9 de diciembre, quedó listo para confirmar. Debes revisarlo y confirmarlo con el botón para que quede registrado en el sistema."
+    }
+  ]
+}
