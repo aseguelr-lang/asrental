@@ -1,0 +1,11 @@
+id,pregunta,respuesta_esperada,documento_esperado,debe_contener
+1,¿Qué porcentaje cobra ASRental por administrar un arriendo?,8% mensual sobre el arriendo efectivamente recaudado,01-comision-administracion,8%
+2,¿Con cuánta anticipación se avisa el nuevo monto después de un reajuste?,30 días de anticipación,02-reajuste-ipc,30
+3,¿Qué se hace cuando un arrendatario lleva 10 días sin pagar?,Correo formal al arrendatario con copia al codeudor,03-politica-cobranza,codeudor
+4,¿Cuál es el máximo que puede llegar a sumar la multa por atraso?,10% del arriendo mensual,04-multas-por-atraso,10%
+5,Si me abonan una parte ¿a qué se aplica primero la plata?,"Primero multas, luego gastos comunes y al final arriendo",05-pagos-parciales,multa
+6,¿En qué plazo se devuelve la garantía?,Dentro de 45 días desde la entrega de la propiedad,07-garantia,45
+7,Hay una filtración de agua ¿en cuánto tiempo hay que responder?,Máximo 4 horas porque es urgente,09-mantenciones-urgentes,4 horas
+8,¿Qué día se le envía la liquidación al dueño?,El día 15 de cada mes o el día hábil siguiente,10-liquidacion-propietario,15
+9,¿Cuánto tiene que ganar una persona para poder arrendar?,Ingresos líquidos de al menos tres veces el arriendo,11-requisitos-arrendatario,tres veces|3 veces
+10,¿Camila Araya tiene que pagar multa por su atraso?,No; su contrato no pacta multa por atraso,17-contrato-bilbao-880,no (se )?pacta
