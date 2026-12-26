@@ -61,7 +61,12 @@ La app corre con una cuenta de servicio que solo puede usar Vertex AI y leer su 
 
 **Volver atrás:** `gcloud run services update-traffic asrental --region us-central1 --to-revisions REVISION=100`
 
+## Redis
+La sesión, las propuestas, el tope diario y las métricas se guardan en Redis Cloud, con un prefijo propio porque la base es compartida. `/api/health` muestra `"redis":"conectado"`.
+
+Prueba del 25 de diciembre de 2026: se preguntó por la deuda de un arrendatario en la revisión 7 y se reemplazó por la revisión 8. En la misma sesión, el asistente recordó el nombre y el monto; en una sesión nueva respondió que no tenía una pregunta anterior. Una propuesta confirmada dos veces se ejecutó una sola vez.
+
 ## Pendientes de producción
-- **Redis:** el servicio publicado usa memoria del proceso. La sesión, los registros de la demo, el tope diario y las métricas se pierden cuando la instancia se apaga. Se resuelve guardando `redis-url` en Secret Manager y desplegando otra vez.
+- **Redis sin cifrado:** la base de Redis Cloud acepta conexiones sin TLS, así que los datos viajan sin cifrar entre Cloud Run y Redis. Se acepta porque son sintéticos. Con datos reales hay que activar TLS.
 - No hay inicio de sesión; por eso solo se usan datos sintéticos.
 - No hay alertas automáticas cuando se incumple el SLO.

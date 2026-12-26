@@ -39,7 +39,7 @@ fi
 gcloud run deploy asrental --source . --project "$PROYECTO" --region "$REGION" --service-account "$CUENTA" \
   --build-service-account "projects/$PROYECTO/serviceAccounts/asrental-build@$PROYECTO.iam.gserviceaccount.com" \
   --allow-unauthenticated --min-instances 0 --max-instances 1 --memory 512Mi --timeout 120 \
-  --set-env-vars "GOOGLE_CLOUD_PROJECT=$PROYECTO,GOOGLE_CLOUD_LOCATION=global" ${secretos[@]+"${secretos[@]}"} --quiet
+  --set-env-vars "GOOGLE_CLOUD_PROJECT=$PROYECTO,GOOGLE_CLOUD_LOCATION=global,REDIS_INDICE=${REDIS_INDICE:-aseguelr}" ${secretos[@]+"${secretos[@]}"} --quiet
 
 URL="$(gcloud run services describe asrental --project "$PROYECTO" --region "$REGION" --format 'value(status.url)')"
 curl --fail --silent --show-error "$URL/api/health"

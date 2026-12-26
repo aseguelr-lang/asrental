@@ -7,6 +7,7 @@ RAIZ = Path(os.getenv("ASRENTAL_RAIZ", Path(__file__).resolve().parents[2]))
 PROYECTO = os.getenv("GOOGLE_CLOUD_PROJECT", "")
 UBICACION = os.getenv("GOOGLE_CLOUD_LOCATION", "global")
 REDIS_URL = os.getenv("REDIS_URL", "")
+REDIS_INDICE = os.getenv("REDIS_INDICE", "")  # Separa las claves cuando varias personas comparten la base.
 MODELO = os.getenv("MODELO", "gemini-3.5-flash-lite")
 MODELO_EVALUADOR = os.getenv("MODELO_EVALUADOR", MODELO)
 MODELO_EMBEDDINGS = os.getenv("MODELO_EMBEDDINGS", "gemini-embedding-2")

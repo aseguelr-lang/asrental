@@ -29,6 +29,14 @@ Tarea final del Certificado Profesional en AI Context & Vibe Engineering 2026. L
 | 7. Móvil | [mobile/](mobile/) |
 | 8. Operación | [docs/operacion.md](docs/operacion.md) |
 
+## La app en Android
+
+| Inicio | Propiedad | Pago | Cobranza | Asistente |
+|---|---|---|---|---|
+| <img src="docs/evidencia/android-inicio.jpg" width="150" alt="Inicio en Android"> | <img src="docs/evidencia/android-propiedad.jpg" width="150" alt="Propiedad en Android"> | <img src="docs/evidencia/android-pago.jpg" width="150" alt="Pago en Android"> | <img src="docs/evidencia/android-cobranza.jpg" width="150" alt="Cobranza en Android"> | <img src="docs/evidencia/android-asistente.jpg" width="150" alt="Asistente en Android"> |
+
+Capturas del recorrido automático que corre en un emulador en cada cambio de la app, contra el backend publicado.
+
 ## Arquitectura
 
 ```mermaid
