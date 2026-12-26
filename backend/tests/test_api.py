@@ -77,3 +77,9 @@ def test_base_de_conocimiento():
 @pytest.mark.parametrize("ruta", ["/api/propiedades", "/api/propiedades/p2", "/api/cobros"])
 def test_lecturas(api, ruta):
     assert api.get(ruta).status_code == 200
+
+
+def test_entrega_un_documento_y_404_si_no_existe(api):
+    d = api.get("/api/documentos/16-contrato-irarrazaval-1104").json()
+    assert "Tomás Herrera" in d["titulo"] and d["secciones"]
+    assert api.get("/api/documentos/no-existe").status_code == 404

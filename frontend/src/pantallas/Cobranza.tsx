@@ -1,0 +1,152 @@
+import { type FormEvent, useState } from 'react'
+import { fechaCorta, GESTIONES, nombreGestion, nombreMes, pesos, plural } from '../../../compartido/formato'
+import type { Cobro, TipoGestion } from '../../../compartido/tipos'
+import { api, useCarga, useEntorno } from '../estado'
+import { Datos, Estado, Hoja, Icono, Vacio } from '../piezas'
+
+export function Cobranza() {
+  const carga = useCarga(api.cobranza)
+  const { preguntar } = useEntorno()
+  const [recordar, setRecordar] = useState<Cobro>()
+  const [gestionar, setGestionar] = useState<Cobro>()
+  return (
+    <>
+      <h1>Cobranza</h1>
+      <Datos carga={carga}>
+        {({ total, morosos }) =>
+          morosos.length === 0 ? (
+            <Vacio imagen="/cobranza-vacia.jpg" titulo="Nadie está atrasado" texto="Cuando un cobro venza sin pagarse, aparecerá aquí.">
+              <a className="boton" href="#/inicio">Volver al inicio</a>
+            </Vacio>
+          ) : (
+            <>
+              <section className="deuda">
+                <div className="titular">
+                  <span>Deuda total · {plural(morosos.length, 'cobro', 'cobros')}</span>
+                  <strong>{pesos(total)}</strong>
+                </div>
+                <button className="boton alerta" onClick={() => preguntar('¿A quién debería cobrarle primero y por qué?')}>
+                  <Icono de="asistente" lado={20} />
+                  Pedir prioridades al asistente
+                </button>
+              </section>
+              <h2>Por días de atraso</h2>
+              <ul className="pila">
+                {morosos.map((c) => (
+                  <li key={c.id} className="tarjeta">
+                    <div className="titular">
+                      <span><strong>{c.arrendatario}</strong><small>{c.direccion} · {nombreMes(c.mes)}{c.multa > 0 && ' · incluye multa'}</small></span>
+                      <span className="derecha"><strong>{pesos(c.saldo)}</strong><Estado cobro={c} /></span>
+                    </div>
+                    <p className="ultima">
+                      {c.gestiones[0]
+                        ? `Última gestión: ${nombreGestion(c.gestiones[0].tipo).toLowerCase()}, ${fechaCorta(c.gestiones[0].fecha)}. ${c.gestiones[0].detalle}`
+                        : 'Sin gestiones registradas.'}
+                    </p>
+                    <div className="acciones">
+                      <button onClick={() => setRecordar(c)}><Icono de="chat" lado={16} />Recordar</button>
+                      <button onClick={() => setGestionar(c)}><Icono de="editar" lado={16} />Gestión</button>
+                      <a href={`#/pago/${c.id}`}><Icono de="pago" lado={16} />Pago</a>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </Datos>
+      {recordar && <Recordatorio cobro={recordar} alCerrar={() => setRecordar(undefined)} />}
+      {gestionar && <Gestion cobro={gestionar} alCerrar={() => setGestionar(undefined)} />}
+    </>
+  )
+}
+
+function useGuardar(alCerrar: () => void) {
+  const { actualizar, avisar } = useEntorno()
+  const [guardando, setGuardando] = useState(false)
+  const [error, setError] = useState('')
+  const guardar = async (cobro_id: string, tipo: TipoGestion, detalle: string, listo: string) => {
+    setGuardando(true)
+    setError('')
+    try {
+      await api.gestionar({ cobro_id, tipo, detalle: detalle.trim() })
+      actualizar()
+      avisar(listo)
+      alCerrar()
+    } catch (e) {
+      setError((e as Error).message)
+      setGuardando(false)
+    }
+  }
+  return { guardando, error, guardar }
+}
+
+function Recordatorio({ cobro, alCerrar }: { cobro: Cobro; alCerrar: () => void }) {
+  const [texto, setTexto] = useState('')
+  const [redactando, setRedactando] = useState(false)
+  const [falla, setFalla] = useState('')
+  const { guardando, error, guardar } = useGuardar(alCerrar)
+  const redactar = async () => {
+    setRedactando(true)
+    setFalla('')
+    try {
+      setTexto((await api.borrador(cobro.id)).mensaje)
+    } catch (e) {
+      setFalla((e as Error).message)
+    } finally {
+      setRedactando(false)
+    }
+  }
+  return (
+    <Hoja titulo={`Recordar a ${cobro.arrendatario}`} alCerrar={alCerrar}>
+      <p className="ayuda">Debe {pesos(cobro.saldo)} desde el {fechaCorta(cobro.vence)}.</p>
+      <button className="boton secundario" onClick={redactar} disabled={redactando}>
+        <Icono de="asistente" lado={20} />
+        {redactando ? 'Redactando…' : texto ? 'Redactar de nuevo' : 'Redactar con IA'}
+      </button>
+      <label className="campo">
+        Mensaje
+        <textarea rows={6} maxLength={600} value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escríbelo o pide un borrador" />
+      </label>
+      {(falla || error) && <p className="error" role="alert">{falla || error}</p>}
+      <p className="ayuda">En esta demo el recordatorio queda registrado, pero no se envía por WhatsApp.</p>
+      <button
+        className="boton"
+        disabled={guardando || redactando || texto.trim().length < 3}
+        onClick={() => guardar(cobro.id, 'whatsapp', texto, 'Recordatorio registrado.')}
+      >
+        {guardando ? 'Registrando…' : 'Registrar recordatorio'}
+      </button>
+    </Hoja>
+  )
+}
+
+function Gestion({ cobro, alCerrar }: { cobro: Cobro; alCerrar: () => void }) {
+  const [tipo, setTipo] = useState<TipoGestion>('llamada')
+  const [detalle, setDetalle] = useState('')
+  const { guardando, error, guardar } = useGuardar(alCerrar)
+  const enviar = (e: FormEvent) => {
+    e.preventDefault()
+    guardar(cobro.id, tipo, detalle, 'Gestión registrada.')
+  }
+  return (
+    <Hoja titulo={`Gestión con ${cobro.arrendatario}`} alCerrar={alCerrar}>
+      <form className="pila" onSubmit={enviar}>
+        <fieldset>
+          <legend className="etiqueta">Tipo</legend>
+          <div className="dos">
+            {GESTIONES.filter(([k]) => k !== 'whatsapp').map(([k, nombre]) => (
+              <button key={k} type="button" className="opcion" aria-pressed={k === tipo} onClick={() => setTipo(k)}>{nombre}</button>
+            ))}
+          </div>
+        </fieldset>
+        <label className="campo">
+          Qué se acordó
+          <textarea rows={4} required minLength={3} maxLength={600} value={detalle} onChange={(e) => setDetalle(e.target.value)} placeholder="Ej.: promete pagar el viernes" />
+        </label>
+        {error && <p className="error" role="alert">{error}</p>}
+        <button className="boton" disabled={guardando || detalle.trim().length < 3}>{guardando ? 'Guardando…' : 'Guardar gestión'}</button>
+      </form>
+    </Hoja>
+  )
+}

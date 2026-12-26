@@ -116,6 +116,7 @@ class Negocio:
             if 0 <= falta <= 30:
                 reajustes.append({**fila, "dias": falta})
         return {
+            "hoy": self.hoy.isoformat(),
             "mes": mes,
             "recaudado": sum(c["pagado"] for c in del_mes),
             "esperado": sum(c["total"] for c in del_mes),
