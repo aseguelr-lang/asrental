@@ -39,6 +39,7 @@ test('numera las citas por orden y repite el número de la misma fuente', () => 
   const t = trozos('**Sí** [04-multas#2], ver [16-contrato#3] y [04-multas#2]')
   expect(t.filter((x) => x.tipo === 'cita').map((x) => x.numero)).toEqual([1, 2, 1])
   expect(t[0]).toEqual({ tipo: 'negrita', texto: 'Sí' })
+  expect(trozos('Debe $532.000 [c2].')).toEqual([{ tipo: 'texto', texto: 'Debe $532.000.' }])
 })
 
 test('muestra el motivo del servidor y un mensaje claro sin conexión', async () => {

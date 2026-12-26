@@ -26,6 +26,10 @@ Están en [`compartido/tokens.ts`](../compartido/tokens.ts), única fuente para 
 | Cobranza | Igual | Imagen de marca y "Nadie está atrasado" | Igual |
 | Asistente | Dice qué está consultando | Tres preguntas sugeridas | Motivo y Reintentar |
 
+| Vacío | Error | Cargando |
+|---|---|---|
+| <img src="evidencia/estado-vacio.jpg" width="200" alt="Cobranza sin atrasos"> | <img src="evidencia/estado-error.jpg" width="200" alt="Error con botón Reintentar"> | <img src="evidencia/estado-cargando.jpg" width="200" alt="Bloques grises mientras carga"> |
+
 Sin conexión, la web muestra los últimos datos leídos y lo avisa.
 
 ## Diferencias con el diseño original

@@ -63,7 +63,9 @@ figure { margin: 6pt 0; } figcaption { font-size: 8.5pt; color: #52645F; margin-
 </table>
 <p>Son mediciones del 25 de diciembre de 2026, con pocos casos y datos sintéticos: sirven para comparar versiones, no para asegurar el mismo resultado con usuarios reales. En una primera prueba de carga falló el 6% de las lecturas al abrir una conexión nueva por solicitud; no se repitió al reutilizarlas y la causa no quedó demostrada.</p>
 
-<div class="fotos"><!--FOTOS--></div>
+<div class="fotos"><figure><img src="evidencia/web-asistente.jpg" alt="Asistente en la web"><figcaption>Web: respuesta con la cláusula que la respalda.</figcaption></figure>
+<figure><img src="evidencia/web-pago.jpg" alt="Pago desde un comprobante"><figcaption>Web: datos leídos desde un comprobante ficticio.</figcaption></figure>
+<figure style="flex:1.9"><img src="evidencia/tablero.jpg" alt="Tablero de operación"><figcaption>Tablero con las cuatro señales después de la prueba de carga.</figcaption></figure></div>
 
 <h2>Aprendizajes</h2>
 <ul>
@@ -75,6 +77,10 @@ figure { margin: 6pt 0; } figcaption { font-size: 8.5pt; color: #52645F; margin-
 
 <h2>Qué quedó pendiente</h2>
 <ul>
-<!--PENDIENTES-->
+<li><b>Prueba con 3 personas.</b> La pauta está lista en <i>docs/prueba_usuarios.md</i>, pero las sesiones y sus 5 correcciones no se han hecho.</li>
+<li><b>Redis en la nube.</b> El código lo usa y se probó en local, pero el servicio publicado guarda la sesión en su propia memoria y la pierde al apagarse. Falta guardar la dirección en Secret Manager.</li>
+<li><b>iPhone.</b> Solo hay versión para Android. El APK lleva firma de depuración y no sirve para Google Play.</li>
+<li><b>Inicio de sesión y envíos reales.</b> La app es abierta y usa datos sintéticos. Los recordatorios se registran, pero no se envían.</li>
+<li><b>Video de la demo.</b> El guion está en <i>docs/guion_video.md</i>.</li>
 </ul>
 </html>

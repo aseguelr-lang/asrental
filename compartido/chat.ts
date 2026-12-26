@@ -61,6 +61,7 @@ export type Trozo =
 export function trozos(texto: string): Trozo[] {
   const vistas: string[] = []
   return texto
+    .replace(/ ?\[[cp]\d+\]/g, '') // A veces el modelo cita el id interno de un cobro o propiedad; al corredor no le sirve.
     .replace(/^\s*[-*] /gm, '• ')
     .split(/(\*\*[^*\n]+\*\*|\[\d{2}-[a-z0-9-]+#\d+\])/)
     .filter(Boolean)

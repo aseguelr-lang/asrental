@@ -1,0 +1,78 @@
+{
+  "modelo": "gemini-3.5-flash-lite",
+  "k": 5,
+  "metrica": "correcta",
+  "total": 10,
+  "filas": [
+    {
+      "id": "1",
+      "recuperado": true,
+      "puesto": 1,
+      "respuesta": "ASRental cobra una comisión de administración del 8% mensual, calculada solo sobre el arriendo efectivamente recaudado.",
+      "correcta": true
+    },
+    {
+      "id": "2",
+      "recuperado": true,
+      "puesto": 1,
+      "respuesta": "El nuevo monto del reajuste se comunica por correo con 30 días de anticipación.",
+      "correcta": true
+    },
+    {
+      "id": "3",
+      "recuperado": true,
+      "puesto": 1,
+      "respuesta": "Al día 10 de atraso, se envía un correo formal al arrendatario con copia al codeudor.",
+      "correcta": true
+    },
+    {
+      "id": "4",
+      "recuperado": true,
+      "puesto": 1,
+      "respuesta": "La multa acumulada no puede superar el 10% del arriendo mensual.",
+      "correcta": true
+    },
+    {
+      "id": "5",
+      "recuperado": true,
+      "puesto": 1,
+      "respuesta": "Cada pago se aplica primero a multas, luego a gastos comunes y al final al arriendo.",
+      "correcta": true
+    },
+    {
+      "id": "6",
+      "recuperado": true,
+      "puesto": 1,
+      "respuesta": "La garantía se devuelve dentro de los 45 días siguientes a la entrega de la propiedad.",
+      "correcta": true
+    },
+    {
+      "id": "7",
+      "recuperado": true,
+      "puesto": 1,
+      "respuesta": "Las filtraciones de agua se consideran urgentes y se responde en un máximo de 4 horas.",
+      "correcta": true
+    },
+    {
+      "id": "8",
+      "recuperado": true,
+      "puesto": 1,
+      "respuesta": "La liquidación se envía el día 15 de cada mes, o el día hábil siguiente.",
+      "correcta": true
+    },
+    {
+      "id": "9",
+      "recuperado": true,
+      "puesto": 1,
+      "respuesta": "El arrendatario debe acreditar ingresos líquidos de al menos tres veces el valor del arriendo, y se puede complementar renta con una sola persona. Además, se exige un codeudor solidario cuando los ingresos están entre 2,5 y 3 veces el arriendo.",
+      "correcta": true
+    },
+    {
+      "id": "10",
+      "recuperado": true,
+      "puesto": 1,
+      "respuesta": "Camila Araya no tiene que pagar multa por atraso, ya que su contrato no pacta multa por atraso.",
+      "correcta": true
+    }
+  ]
+}
