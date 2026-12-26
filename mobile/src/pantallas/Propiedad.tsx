@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { fechaCorta, fechaLarga, iniciales, nombreGestion, nombreMedio, nombreMes, pesos } from '../../../compartido/formato'
+import { GUIA } from '../../../compartido/textos'
 import type { Documento, Propiedad as Ficha } from '../../../compartido/tipos'
 import { colores as c } from '../../../compartido/tokens'
 import { api, useCarga, useEntorno } from '../estado'
@@ -23,8 +24,9 @@ export function Propiedad({ id }: { id: string }) {
         const p = todas.find((x) => x.id === id) ?? todas[0]
         return (
           <>
+            <Ayuda>{GUIA.propiedad}</Ayuda>
             <Selector
-              etiqueta="Propiedad"
+              etiqueta="Elige la propiedad"
               vacio="Elige una propiedad"
               valor={p.id}
               opciones={todas.map((x) => ({ id: x.id, texto: x.direccion }))}
@@ -47,6 +49,14 @@ function Detalle({ p }: { p: Ficha }) {
         <Titulo>{p.direccion}</Titulo>
         <Ayuda>{[p.comuna, `Rol ${p.rol}`, p.extras].filter(Boolean).join(' · ')}</Ayuda>
       </View>
+      {p.contrato && (
+        <View style={[e.tarjeta, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
+          <View style={{ width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: c.primarioSuave }}>
+            <Icono de="calendario" lado={20} color={c.primario} />
+          </View>
+          <View><Ayuda>El contrato vence el</Ayuda><T peso={700} tam={18}>{fechaLarga(p.contrato.fin)}</T></View>
+        </View>
+      )}
       <View style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 12, backgroundColor: '#E3EAE8' }} accessibilityRole="tablist">
         {SECCIONES.map((s) => (
           <Pressable
@@ -89,7 +99,8 @@ function Contrato({ p }: { p: Ficha }) {
       <Tarjeta>
         <Fila k="Arriendo mensual" v={pesos(p.arriendo)} />
         <Fila k="Día de pago" v={`${p.dia_pago} de cada mes`} />
-        <Fila k="Vigencia" v={`${fechaLarga(k.inicio)} – ${fechaLarga(k.fin)}`} />
+        <Fila k="Inicio del contrato" v={fechaLarga(k.inicio)} />
+        <Fila k="Vence" v={fechaLarga(k.fin)} />
         <Fila k="Aviso de término" v={`${k.aviso_dias} días antes`} />
         <Fila k="Garantía" v={pesos(k.garantia)} />
         <Fila k="Reajuste" v={k.reajuste} />

@@ -80,12 +80,17 @@ adb("shell", "monkey", "-p", PAQUETE, "-c", "android.intent.category.LAUNCHER", 
 
 esperar("Recaudación de")
 capturar("1-inicio")
-tocar("Propiedad", ultimo=True)
-esperar("Arriendo mensual")
+tocar("Ver cuándo vence un contrato")
+esperar("El contrato vence el")
 capturar("2-propiedad")
-tocar("Cobranza", ultimo=True)
+tocar("Inicio", ultimo=True)
+tocar("Dejar un recordatorio")
 esperar("Deuda total")
 capturar("3-cobranza")
+tocar("Dejar recordatorio")
+esperar("Registrar recordatorio")  # Se abre la hoja; no se guarda nada en la demo.
+capturar("3-recordatorio")
+tocar("Cerrar", ultimo=True)
 tocar("Pago", ultimo=True)
 # La demo es pública: alguien pudo registrar pagos. Se elige según lo que está abierto, sin reiniciarle los datos.
 abiertos = cobros_abiertos()

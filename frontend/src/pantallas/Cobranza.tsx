@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import { fechaCorta, GESTIONES, nombreGestion, nombreMes, ordenar, pesos, plural } from '../../../compartido/formato'
+import { GUIA } from '../../../compartido/textos'
 import type { Cobro, TipoGestion } from '../../../compartido/tipos'
 import { api, useCarga, useEntorno } from '../estado'
 import { Datos, Estado, Hoja, Icono, Vacio } from '../piezas'
@@ -15,7 +16,7 @@ export function Cobranza() {
   const [orden, setOrden] = useState<'atraso' | 'monto'>('atraso')
   return (
     <>
-      <h1>Cobranza</h1>
+      <header><h1>Cobranza</h1><p className="ayuda">{GUIA.cobranza}</p></header>
       <Datos carga={carga}>
         {({ total, morosos }) =>
           morosos.length === 0 ? (
@@ -54,9 +55,9 @@ export function Cobranza() {
                         : 'Sin gestiones registradas.'}
                     </p>
                     <div className="acciones">
-                      <button onClick={() => setRecordar(c)}><Icono de="chat" lado={16} />Recordar</button>
-                      <button onClick={() => setGestionar(c)}><Icono de="editar" lado={16} />Gestión</button>
-                      <a href={`#/pago/${c.id}`}><Icono de="pago" lado={16} />Pago</a>
+                      <button className="boton" onClick={() => setRecordar(c)}><Icono de="chat" lado={18} />Dejar recordatorio</button>
+                      <button onClick={() => setGestionar(c)}><Icono de="editar" lado={16} />Anotar gestión</button>
+                      <a href={`#/pago/${c.id}`}><Icono de="pago" lado={16} />Registrar pago</a>
                     </div>
                   </li>
                 ))}

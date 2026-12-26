@@ -1,12 +1,27 @@
+import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { nombreMes, pesos, plural } from '../../../compartido/formato'
+import { TAREAS } from '../../../compartido/textos'
 import { colores as c } from '../../../compartido/tokens'
 import { api, useCarga, useEntorno } from '../estado'
-import { Ayuda, e, Icono, Pagina, Subtitulo, T, Tarjeta } from '../piezas'
+import { Ayuda, Boton, e, Icono, Pagina, Subtitulo, T, Tarjeta } from '../piezas'
 
 export function Inicio() {
   const carga = useCarga(api.panel)
-  const { ir } = useEntorno()
+  const { actualizar, avisar, ir, preguntar } = useEntorno()
+  const [ocupado, setOcupado] = useState(false)
+  const reiniciar = async () => {
+    setOcupado(true)
+    try {
+      await api.reiniciar()
+      actualizar()
+      avisar('La demo volvió a sus datos iniciales.')
+    } catch (x) {
+      avisar((x as Error).message)
+    } finally {
+      setOcupado(false)
+    }
+  }
   return (
     <Pagina
       carga={carga}
@@ -35,6 +50,23 @@ export function Inicio() {
               </View>
               <T tam={13} color="#B9CCC6">{avance}% recaudado</T>
             </View>
+            <Subtitulo>¿Qué necesitas hacer?</Subtitulo>
+            <View style={e.rejilla}>
+              {TAREAS.map((t) => {
+                const { destino } = t
+                return (
+                  <Pressable
+                    key={destino}
+                    accessibilityRole="button"
+                    onPress={() => (destino === 'asistente' ? preguntar() : ir(destino))}
+                    style={{ flexBasis: '47%', flexGrow: 1, minHeight: 72, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 1.5, borderColor: c.primario, borderRadius: 14, backgroundColor: c.superficie }}
+                  >
+                    <Icono de={t.icono} color={c.primario} />
+                    <T peso={600} tam={14} color={c.primarioOscuro} style={{ flex: 1 }}>{t.texto}</T>
+                  </Pressable>
+                )
+              })}
+            </View>
             <View style={e.rejilla}>
               <Cuadro titulo="Pendiente" valor={pesos(p.pendiente.monto)} detalle={`${plural(p.pendiente.cantidad, 'cobro', 'cobros')} al día`} alTocar={() => ir('pago')} />
               <Cuadro titulo="Atrasado" valor={pesos(p.atrasado.monto)} detalle={plural(p.atrasado.cantidad, 'arrendatario', 'arrendatarios')} alerta={p.atrasado.cantidad > 0} alTocar={() => ir('cobranza')} />
@@ -55,6 +87,7 @@ export function Inicio() {
               ))}
             </Tarjeta>
             <Ayuda>Demo con datos sintéticos, fija en el 9 de diciembre de 2026.</Ayuda>
+            <Boton tipo="secundario" texto={ocupado ? 'Reiniciando…' : 'Reiniciar demo'} inactivo={ocupado} alTocar={reiniciar} />
           </>
         )
       }}

@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { nombreMes, pesos, plural } from '../../../compartido/formato'
-import { api, useCarga, useEntorno } from '../estado'
+import { TAREAS } from '../../../compartido/textos'
+import { api, ir, useCarga, useEntorno } from '../estado'
 import { Datos, Icono } from '../piezas'
 
 export function Inicio() {
   const carga = useCarga(api.panel)
-  const { actualizar, avisar } = useEntorno()
+  const { actualizar, avisar, preguntar } = useEntorno()
   const [ocupado, setOcupado] = useState(false)
 
   const reiniciar = async () => {
@@ -43,6 +44,17 @@ export function Inicio() {
                   <i style={{ width: `${avance}%` }} />
                 </div>
                 <span>{avance}% recaudado</span>
+              </section>
+              <section>
+                <h2>¿Qué necesitas hacer?</h2>
+                <div className="tareas">
+                  {TAREAS.map((t) => (
+                    <button key={t.destino} onClick={() => (t.destino === 'asistente' ? preguntar() : ir(t.destino))}>
+                      <Icono de={t.icono} />
+                      {t.texto}
+                    </button>
+                  ))}
+                </div>
               </section>
               <section className="cuadros" aria-label="Resumen">
                 <a href="#/pago">

@@ -31,6 +31,9 @@ main .destacada { background: var(--tinta); color: #B9CCC6; border-radius: 22px;
 .barra { height: 8px; border-radius: 4px; background: #2C4540; overflow: hidden; }
 .barra i { display: block; height: 100%; background: var(--avance); }
 
+.tareas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tareas button { min-height: 72px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1.5px solid var(--primario); border-radius: 14px; background: var(--superficie); color: var(--primario-oscuro); font-size: 14px; font-weight: 600; text-align: left; }
+.tareas svg { flex-shrink: 0; }
 main .cuadros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .cuadros > * { background: var(--superficie); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 4px; color: var(--tinta); }
 .cuadros span { font-size: 13px; color: var(--tinta-suave); }
@@ -105,7 +108,11 @@ main .deuda { background: var(--alerta-suave); color: #7C2D12; border-radius: 16
 .deuda .titular { align-items: baseline; }
 .deuda strong { font-size: 22px; }
 .ultima { font-size: 13px; color: #3B4D48; }
-.acciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.acciones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.acciones .boton { grid-column: 1 / -1; border: 0; background: var(--primario); color: #fff; font-size: 14px; }
+.vencimiento { display: flex; align-items: center; gap: 12px; }
+.vencimiento > span:last-child { display: flex; flex-direction: column; }
+.vencimiento strong { font-size: 18px; }
 .acciones > * { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--borde); border-radius: 10px; background: var(--superficie); color: var(--tinta); font-size: 13px; font-weight: 600; }
 
 .aviso-vacio { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 32px 20px; background: var(--superficie); border-radius: 16px; }
