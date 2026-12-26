@@ -1,0 +1,75 @@
+name: Android
+on:
+  pull_request:
+    paths: ['mobile/**', 'compartido/**', '.github/workflows/android.yml']
+  push:
+    branches: [main]
+    paths: ['mobile/**', 'compartido/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  EXPO_PUBLIC_API_URL: https://asrental-1052849049828.us-central1.run.app
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci
+      - run: npm run lint
+      # Genera el proyecto nativo desde app.json. La firma es la de depuración: sirve para instalar el APK a mano,
+      # no para publicar en Google Play.
+      - run: npx expo prebuild --platform android --no-install
+      - run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
+        working-directory: mobile/android
+      - run: cp android/app/build/outputs/apk/release/app-release.apk asrental.apk
+      - uses: actions/upload-artifact@v5
+        with:
+          name: apk
+          path: mobile/asrental.apk
+          if-no-files-found: error
+
+  emulador:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v5
+        with:
+          name: apk
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Instalar y recorrer las 4 pantallas
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: python3 mobile/pruebas/recorrido.py asrental.apk capturas
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: capturas
+          path: capturas
