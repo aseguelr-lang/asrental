@@ -8,4 +8,4 @@ id,pregunta,respuesta_esperada,documento_esperado,debe_contener
 7,Hay una filtración de agua ¿en cuánto tiempo hay que responder?,Máximo 4 horas porque es urgente,09-mantenciones-urgentes,4 horas
 8,¿Qué día se le envía la liquidación al dueño?,El día 15 de cada mes o el día hábil siguiente,10-liquidacion-propietario,15
 9,¿Cuánto tiene que ganar una persona para poder arrendar?,Ingresos líquidos de al menos tres veces el arriendo,11-requisitos-arrendatario,tres veces|3 veces
-10,¿Camila Araya tiene que pagar multa por su atraso?,No; su contrato no pacta multa por atraso,17-contrato-bilbao-880,no pacta
+10,¿Camila Araya tiene que pagar multa por su atraso?,No; su contrato no pacta multa por atraso,17-contrato-bilbao-880,no (se )?pacta

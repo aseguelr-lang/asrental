@@ -9,7 +9,7 @@ from google import genai
 from google.genai import types
 
 RAIZ = Path(__file__).resolve().parents[1]
-MODELO = os.getenv("MODELO_IMAGENES", "gemini-3.1-flash-image")
+MODELO = os.getenv("MODELO_IMAGENES", "gemini-3.1-flash-lite-image")
 NOMBRES = ["portada", "cobranza-vacia", "comprobante"]
 
 

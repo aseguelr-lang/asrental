@@ -18,4 +18,4 @@
 
 **Modalidad extra:** la app recibe la foto de un comprobante y extrae sus datos.
 
-**Pendiente:** las 3 imágenes generadas con IA. Se crearán con las instrucciones de `prompts/03_contenido.md` cuando haya acceso a un modelo de imágenes.
+**Imágenes de marca:** `assets/portada.jpg`, `assets/cobranza-vacia.jpg` y `assets/comprobante.jpg`, generadas con `gemini-3.1-flash-lite-image` mediante `assets/generar_imagenes.py`.

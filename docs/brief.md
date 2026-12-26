@@ -36,4 +36,13 @@ Tomás Herrera lleva 4 días de atraso. El corredor pregunta cuánto debe y si c
 
 Precios estándar del endpoint global, consultados el 25-12-2026 en [Google Cloud](https://cloud.google.com/vertex-ai/generative-ai/pricing).
 
-**Decisión provisional:** partir con Flash-Lite por costo. Usamos Gemini en Google Cloud porque Cloud Run se autentica con su cuenta de servicio y no hace falta guardar una clave del modelo. **Pendiente:** confirmar con mediciones de calidad y latencia de ambos modelos (`eval/evaluar_agente.py --modelo ...`).
+**Decisión: Flash-Lite.** Ambos modelos aprobaron los 12 casos del agente, pero Flash-Lite respondió más rápido y costó cerca de diez veces menos.
+
+| Medición del 25-12-2026 | Casos aprobados | Mediana por caso | Costo de los 12 casos |
+|---|---|---|---|
+| `gemini-3.5-flash-lite` | 12 de 12 | 6,2 s | USD 0,015 |
+| `gemini-3.8-flash` | 12 de 12 | 16,3 s | USD 0,163 |
+
+Los costos usan los precios de 2027. Los tiempos incluyen el evaluador y se midieron con varios casos a la vez, por lo que sirven para comparar, no como tiempo de respuesta esperado en la app. El evaluador fue Flash-Lite en ambas mediciones.
+
+Usamos Gemini en Google Cloud porque Cloud Run se autentica con su cuenta de servicio y no hace falta guardar una clave del modelo.
