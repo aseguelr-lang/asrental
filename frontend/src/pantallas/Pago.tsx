@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { fechaCorta, MEDIOS, nombreMes, opcionCobro, pesos, primeraFechaPago, revisarPagador, soloDigitos } from '../../../compartido/formato'
+import { GUIA } from '../../../compartido/textos'
 import type { Cobro, Comprobante, Medio } from '../../../compartido/tipos'
 import { api, ir, useCarga, useEntorno } from '../estado'
 import { Datos, Icono, Vacio } from '../piezas'
@@ -16,7 +17,7 @@ export function Pago({ cobroId }: { cobroId: string }) {
   const [traspaso, setTraspaso] = useState<Leido & { cobroId: string }>()
   return (
     <>
-      <h1>Registrar pago</h1>
+      <header><h1>Registrar pago</h1><p className="ayuda">{GUIA.pago}</p></header>
       <Datos carga={carga}>
         {({ abiertos, hoy }) => {
           if (!abiertos.length)

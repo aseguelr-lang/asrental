@@ -4,6 +4,7 @@ import * as ImagePicker from 'expo-image-picker'
 import { useEffect, useState } from 'react'
 import { Image, View } from 'react-native'
 import { esFecha, fechaCorta, MEDIOS, nombreMes, opcionCobro, pesos, primeraFechaPago, revisarPagador, soloDigitos } from '../../../compartido/formato'
+import { GUIA } from '../../../compartido/textos'
 import type { Cobro, Comprobante, Medio } from '../../../compartido/tipos'
 import { colores as c } from '../../../compartido/tokens'
 import { api, SERVIDOR, useCarga, useEntorno } from '../estado'
@@ -28,7 +29,7 @@ export function Pago({ cobroId }: { cobroId: string }) {
   const { ir } = useEntorno()
   const [traspaso, setTraspaso] = useState<Leido & { cobroId: string }>()
   return (
-    <Pagina carga={carga} encabezado={<Titulo>Registrar pago</Titulo>}>
+    <Pagina carga={carga} encabezado={<View><Titulo>Registrar pago</Titulo><Ayuda>{GUIA.pago}</Ayuda></View>}>
       {({ abiertos, hoy }) => {
         if (!abiertos.length) return <Vacio titulo="No quedan cobros por pagar" texto="Todos los arriendos del período están al día." />
         const cobro = abiertos.find((x) => x.id === cobroId)

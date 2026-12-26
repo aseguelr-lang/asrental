@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 import { fechaCorta, GESTIONES, nombreGestion, nombreMes, ordenar, pesos, plural } from '../../../compartido/formato'
+import { GUIA } from '../../../compartido/textos'
 import type { Cobro, TipoGestion } from '../../../compartido/tipos'
 import { colores as c } from '../../../compartido/tokens'
 import { api, useCarga, useEntorno } from '../estado'
@@ -17,7 +18,7 @@ export function Cobranza() {
   const cerrar = () => setAbierto(undefined)
   return (
     <>
-      <Pagina carga={carga} encabezado={<Titulo>Cobranza</Titulo>}>
+      <Pagina carga={carga} encabezado={<View><Titulo>Cobranza</Titulo><Ayuda>{GUIA.cobranza}</Ayuda></View>}>
         {({ total, morosos }) =>
           morosos.length === 0 ? (
             <Vacio imagen="cobranza-vacia.jpg" titulo="Nadie está atrasado" texto="Cuando un cobro venza sin pagarse, aparecerá aquí.">
@@ -51,10 +52,10 @@ export function Cobranza() {
                       ? `Última gestión: ${nombreGestion(x.gestiones[0].tipo)}, ${fechaCorta(x.gestiones[0].fecha)}. ${x.gestiones[0].detalle}`
                       : 'Sin gestiones registradas.'}
                   </Ayuda>
+                  <Boton icono="chat" texto="Dejar recordatorio" alTocar={() => setAbierto({ cobro: x, tipo: 'recordar' })} />
                   <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <Boton chico tipo="secundario" texto="Recordar" alTocar={() => setAbierto({ cobro: x, tipo: 'recordar' })} />
-                    <Boton chico tipo="secundario" texto="Gestión" alTocar={() => setAbierto({ cobro: x, tipo: 'gestion' })} />
-                    <Boton chico tipo="secundario" texto="Pago" alTocar={() => ir('pago', x.id)} />
+                    <Boton chico tipo="secundario" texto="Anotar gestión" alTocar={() => setAbierto({ cobro: x, tipo: 'gestion' })} />
+                    <Boton chico tipo="secundario" texto="Registrar pago" alTocar={() => ir('pago', x.id)} />
                   </View>
                 </Tarjeta>
               ))}

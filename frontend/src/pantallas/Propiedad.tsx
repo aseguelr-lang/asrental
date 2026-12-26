@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { fechaCorta, fechaLarga, iniciales, nombreGestion, nombreMedio, nombreMes, pesos } from '../../../compartido/formato'
+import { GUIA } from '../../../compartido/textos'
 import type { Documento, Propiedad as Ficha } from '../../../compartido/tipos'
 import { api, ir, useCarga, useEntorno } from '../estado'
 import { Datos, Estado, Fila, Hoja, Icono, Vacio } from '../piezas'
@@ -20,8 +21,9 @@ export function Propiedad({ id }: { id: string }) {
         const p = id ? todas.find((x) => x.id === id) : todas[0]
         return (
           <>
+            <p className="ayuda">{GUIA.propiedad}</p>
             <label className="campo">
-              Propiedad
+              Elige la propiedad
               <select value={p?.id ?? ''} onChange={(e) => ir(`propiedad/${e.target.value}`)}>
                 {!p && <option value="">Elige una propiedad</option>}
                 {todas.map((x) => <option key={x.id} value={x.id}>{x.direccion}</option>)}
@@ -46,6 +48,12 @@ function Detalle({ p }: { p: Ficha }) {
         <h1>{p.direccion}</h1>
         <small>{[p.comuna, `Rol ${p.rol}`, p.extras].filter(Boolean).join(' · ')}</small>
       </header>
+      {p.contrato && (
+        <div className="tarjeta vencimiento">
+          <span className="ficha"><Icono de="calendario" lado={20} /></span>
+          <span><small>El contrato vence el</small><strong>{fechaLarga(p.contrato.fin)}</strong></span>
+        </div>
+      )}
       <div className="segmentos" role="group" aria-label="Secciones de la ficha">
         {SECCIONES.map((s) => (
           <button key={s} aria-pressed={s === seccion} onClick={() => setSeccion(s)}>{s}</button>
@@ -83,7 +91,8 @@ function Contrato({ p }: { p: Ficha }) {
       <dl className="tarjeta">
         <Fila k="Arriendo mensual">{pesos(p.arriendo)}</Fila>
         <Fila k="Día de pago">{p.dia_pago} de cada mes</Fila>
-        <Fila k="Vigencia">{fechaLarga(c.inicio)} – {fechaLarga(c.fin)}</Fila>
+        <Fila k="Inicio del contrato">{fechaLarga(c.inicio)}</Fila>
+        <Fila k="Vence">{fechaLarga(c.fin)}</Fila>
         <Fila k="Aviso de término">{c.aviso_dias} días antes</Fila>
         <Fila k="Garantía">{pesos(c.garantia)}</Fila>
         <Fila k="Reajuste">{c.reajuste}</Fila>
