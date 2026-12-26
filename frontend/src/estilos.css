@@ -73,6 +73,7 @@ dl.tarjeta { padding-block: 6px; gap: 0; }
 
 .segmentos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: #E3EAE8; border-radius: 12px; }
 .segmentos button { min-height: 44px; border: 0; border-radius: 9px; background: none; font-size: 14px; font-weight: 500; }
+.orden .segmentos { grid-template-columns: 1fr 1fr; margin-top: 8px; }
 .segmentos [aria-pressed=true] { background: var(--superficie); font-weight: 700; }
 
 .boton { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 18px; border: 0; border-radius: 14px; background: var(--primario); color: #fff; font-size: 16px; font-weight: 600; }
@@ -133,6 +134,7 @@ main .deuda { background: var(--alerta-suave); color: #7C2D12; border-radius: 16
 .texto { white-space: pre-wrap; background: var(--superficie); padding: 12px 14px; border-radius: 16px 16px 16px 4px; }
 .paso { color: var(--tinta-suave); font-size: 14px; }
 .cita { min-width: 24px; height: 24px; margin: 0 2px; padding: 0 6px; border: 0; border-radius: 12px; background: var(--primario-suave); color: var(--primario-oscuro); font-size: 12px; font-weight: 700; opacity: 1; }
+.ajeno { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--alerta-suave); color: #7C2D12; font-size: 14px; }
 .fuentes { display: flex; flex-direction: column; gap: 6px; }
 .fuentes button { min-height: 44px; padding: 6px 12px; border: 1px solid var(--borde); border-radius: 10px; background: none; text-align: left; font-size: 13px; color: var(--primario-oscuro); font-weight: 600; }
 blockquote { padding: 12px 14px; border-radius: 12px; background: var(--primario-suave); font-size: 14px; white-space: pre-line; }

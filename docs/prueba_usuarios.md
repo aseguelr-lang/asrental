@@ -1,6 +1,6 @@
 # Prueba con usuarios
 
-**Estado: pendiente.** Falta hacer las sesiones con 3 personas reales. Nada de esta página está completado de antemano.
+**Estado: pendiente.** Falta hacer las sesiones con 3 personas reales. Nada de esta página está completado de antemano. Antes se hizo un [ensayo simulado](ensayo_simulado.md), que no cuenta como prueba con personas.
 
 ## Cómo hacerla (10 minutos por persona)
 1. En Inicio, toca **Reiniciar demo** antes de cada sesión.

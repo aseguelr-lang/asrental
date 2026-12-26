@@ -64,7 +64,7 @@ class Agente:
             if nombre == "proponer_pago":
                 cobro = self.negocio.validar_pago(datos)
             else:
-                cobro = self.negocio.cobro(datos.cobro_id)
+                cobro = self.negocio.validar_gestion(datos)
         except ValidationError as e:
             detalle = [f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors()]
             return {"error": "Argumentos inválidos", "detalle": detalle}, None

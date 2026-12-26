@@ -96,3 +96,9 @@ def test_el_borrador_recibe_montos_y_fechas_legibles(api, modelo, monkeypatch):
     monkeypatch.setattr(modelo, "estructurado", redactar)
     assert api.post("/api/recordatorios/borrador", json={"cobro_id": "c2"}).json() == {"mensaje": "Hola"}
     assert "$532.000" in pedidos[0] and "5 de diciembre" in pedidos[0]
+
+
+def test_rechaza_un_pago_con_el_ano_equivocado(api):
+    pago = {"cobro_id": "c2", "monto": 1000, "fecha": "2019-12-05", "medio": "efectivo"}
+    assert api.post("/api/pagos", json=pago).status_code == 400
+    assert api.post("/api/pagos", json=pago | {"fecha": "2026-11-28"}).status_code == 201

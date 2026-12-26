@@ -3,7 +3,7 @@
 import json
 import unicodedata
 import uuid
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 from . import config
@@ -11,6 +11,7 @@ from .almacen import Almacen
 from .modelos import GestionNueva, PagoNuevo
 
 COMISION = 0.08
+DIAS_ANTICIPO = timedelta(days=60)
 MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 
 
@@ -148,6 +149,8 @@ class Negocio:
             raise ErrorNegocio(f"El monto supera el saldo pendiente de {en_pesos(cobro['saldo'])}")
         if pago.fecha > self.hoy:
             raise ErrorNegocio("La fecha de pago no puede ser futura")
+        if pago.fecha < date.fromisoformat(cobro["vence"]) - DIAS_ANTICIPO:
+            raise ErrorNegocio("La fecha de pago es muy anterior al vencimiento. Revisa el año")
         return cobro
 
     def registrar_pago(self, pago: PagoNuevo) -> dict:
@@ -155,8 +158,14 @@ class Negocio:
         self.almacen.agregar("pagos", {"id": uuid.uuid4().hex[:10], **pago.model_dump(mode="json")})
         return self.cobro(pago.cobro_id)
 
+    def validar_gestion(self, gestion: GestionNueva) -> dict:
+        cobro = self.cobro(gestion.cobro_id)
+        if gestion.tipo == "whatsapp" and cobro["saldo"] <= 0:
+            raise ErrorNegocio("Este cobro ya está pagado. No corresponde enviar un recordatorio")
+        return cobro
+
     def registrar_gestion(self, gestion: GestionNueva) -> dict:
-        self.cobro(gestion.cobro_id)
+        self.validar_gestion(gestion)
         dato = {"id": uuid.uuid4().hex[:10], "fecha": self.hoy.isoformat(), **gestion.model_dump()}
         self.almacen.agregar("gestiones", dato)
         return dato

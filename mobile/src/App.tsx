@@ -74,7 +74,7 @@ function Marco() {
       <View style={{ flex: 1, backgroundColor: c.fondo }}>
         <View style={{ flex: 1 }}>
           {pantalla === 'propiedad' ? <Propiedad key={id} id={id} />
-            : pantalla === 'pago' ? <Pago key={id} cobroId={id} />
+            : pantalla === 'pago' ? <Pago cobroId={id} />
             : pantalla === 'cobranza' ? <Cobranza />
             : <Inicio />}
           <Pressable accessibilityRole="button" onPress={() => entorno.preguntar()} style={s.asistente}>

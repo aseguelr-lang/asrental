@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import { crearApi, ErrorApi, leerSse } from '../../compartido/api'
 import { aplicar, mensajeNuevo, trozos } from '../../compartido/chat'
-import { esFecha, fechaCorta, pesos, soloDigitos } from '../../compartido/formato'
+import { esFecha, fechaCorta, ordenar, pesos, primeraFechaPago, revisarPagador, soloDigitos } from '../../compartido/formato'
+import type { Cobro } from '../../compartido/tipos'
 
 const flujo = (partes: Uint8Array[]) =>
   new ReadableStream<Uint8Array>({
@@ -51,4 +52,16 @@ test('muestra el motivo del servidor y un mensaje claro sin conexión', async ()
   await expect(falla.panel()).rejects.toThrow('El monto supera el saldo')
   const caida = crearApi('', async () => { throw new TypeError('failed') })
   await expect(caida.panel()).rejects.toBeInstanceOf(ErrorApi)
+})
+
+test('avisa cuando el comprobante es de otra persona', () => {
+  const cobro = (id: string, arrendatario: string, saldo: number) => ({ id, arrendatario, saldo }) as Cobro
+  const rosa = cobro('c8', 'Rosa Díaz', 208000)
+  const abiertos = [rosa, cobro('c2', 'Tomás Herrera', 532000)]
+  expect(revisarPagador('TOMAS HERRERA SOTO', 532000, rosa, abiertos)?.sugerido?.id).toBe('c2')
+  expect(revisarPagador('Rosa Diaz', 208000, rosa, abiertos)).toBeUndefined()
+  expect(revisarPagador('Pedro Soto', 208000, rosa, abiertos)).toEqual({ pagador: 'Pedro Soto', sugerido: undefined })
+  expect(revisarPagador(null, 208000, rosa, abiertos)).toBeUndefined()
+  expect(primeraFechaPago('2026-12-05')).toBe('2026-10-06')
+  expect(ordenar(abiertos, 'monto')[0].id).toBe('c2')
 })
