@@ -8,7 +8,7 @@ import redis
 
 from . import config
 
-PREFIJO = "asrental:"
+PREFIJO = f"{config.REDIS_INDICE}:asrental:" if config.REDIS_INDICE else "asrental:"
 TTL_SESION = 60 * 60 * 6
 TTL_ACCION = 60 * 10
 TTL_DEMO = 60 * 60 * 24
