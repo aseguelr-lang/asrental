@@ -160,7 +160,7 @@ function Respuesta({ m, decidir, reintentar }: {
         <div className="fuentes">
           {m.citas.map((c, i) => (
             <button key={c.id} aria-expanded={cita?.id === c.id} onClick={() => mostrar(c.id)}>
-              {i + 1}. {c.titulo}
+              {i + 1}. {c.titulo} · {c.seccion}
             </button>
           ))}
           {cita && <blockquote><strong>{cita.seccion}</strong>{cita.texto}</blockquote>}

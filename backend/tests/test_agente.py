@@ -73,3 +73,10 @@ def test_suma_tokens_aunque_el_modelo_falle(servicios, modelo, api):
     r = api.post("/api/chat", json={"sesion_id": SESION, "mensaje": "hola"})
     assert '"tipo": "error"' in r.text
     assert servicios.almacen.tokens_hoy() == 110
+
+
+def test_reconoce_citas_agrupadas(servicios, modelo):
+    modelo.llama("buscar_documentos", consulta="tope multa por atraso")
+    modelo.dice("El tope es 10% [04-multas-por-atraso#1, 04-multas-por-atraso#2].")
+    eventos = correr(servicios)
+    assert [c["id"] for c in eventos[-1]["citas"]] == ["04-multas-por-atraso#1", "04-multas-por-atraso#2"]

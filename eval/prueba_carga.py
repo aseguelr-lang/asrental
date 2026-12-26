@@ -7,12 +7,13 @@ bajo el límite por minuto del servicio.
 """
 
 import argparse
+import http.client
 import json
 import math
 import time
-import urllib.error
-import urllib.request
+import urllib.parse
 import uuid
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
@@ -26,24 +27,38 @@ PREGUNTAS = [
 ]
 
 
-def pedir(url: str, cuerpo: dict | None = None) -> dict:
-    """Mide hasta recibir el último byte. En el chat también mide el primer texto y revisa que haya terminado bien."""
-    datos = json.dumps(cuerpo).encode() if cuerpo else None
-    inicio, primero, completo = time.perf_counter(), None, cuerpo is None
-    try:
-        with urllib.request.urlopen(
-            urllib.request.Request(url, datos, {"Content-Type": "application/json"}), timeout=90
-        ) as r:
+class Cliente:
+    """Reutiliza la conexión entre solicitudes, como un navegador."""
+
+    def __init__(self, base: str):
+        self.host = urllib.parse.urlsplit(base).netloc
+        self.con = http.client.HTTPSConnection(self.host, timeout=60)
+
+    def pedir(self, ruta: str, cuerpo: dict | None = None) -> dict:
+        """Mide hasta el último byte. En el chat también mide el primer texto y exige el evento final."""
+        inicio, primero, completo = time.perf_counter(), None, cuerpo is None
+        try:
+            self.con.request(
+                "POST" if cuerpo else "GET",
+                ruta,
+                json.dumps(cuerpo).encode() if cuerpo else None,
+                {"Content-Type": "application/json"},
+            )
+            r = self.con.getresponse()
             for linea in r:
                 if primero is None and b'"tipo": "texto"' in linea:
                     primero = time.perf_counter() - inicio
                 completo = completo or b'"tipo": "fin"' in linea
-            estado = r.status
-    except urllib.error.HTTPError as e:
-        estado = e.code
-    except OSError:
-        estado = 0
-    return {"ms": (time.perf_counter() - inicio) * 1000, "primero": primero, "ok": estado == 200 and completo}
+            resultado = "ok" if r.status == 200 and completo else f"http {r.status}"
+        except (OSError, http.client.HTTPException) as e:
+            resultado = type(e).__name__
+            self.con.close()
+        return {
+            "ms": (time.perf_counter() - inicio) * 1000,
+            "primero": primero,
+            "ok": resultado == "ok",
+            "resultado": resultado,
+        }
 
 
 def resumen(filas: list[dict], segundos: float) -> dict:
@@ -56,6 +71,7 @@ def resumen(filas: list[dict], segundos: float) -> dict:
         "solicitudes": len(filas),
         "por_segundo": round(len(filas) / segundos, 1),
         "exito": round(len(buenas) / len(filas), 4),
+        "fallas": dict(Counter(f["resultado"] for f in filas if not f["ok"])),
         "p50_ms": p(0.5),
         "p95_ms": p(0.95),
         "maximo_ms": p(1),
@@ -70,14 +86,14 @@ def main() -> None:
     a.add_argument("--turnos", type=int, default=12)
     o = a.parse_args()
     base = o.url.rstrip("/")
-    pedir(base + "/api/health")  # Despierta la instancia: el arranque en frío no se mezcla con la carga.
+    Cliente(base).pedir("/api/health")  # Despierta la instancia: el arranque en frío no se mezcla con la carga.
 
     limite = time.perf_counter() + o.segundos
 
     def usuario(n: int) -> list[dict]:
-        filas = []
+        filas, cliente = [], Cliente(base)
         while time.perf_counter() < limite:
-            filas.append(pedir(base + LECTURAS[(n + len(filas)) % len(LECTURAS)]))
+            filas.append(cliente.pedir(LECTURAS[(n + len(filas)) % len(LECTURAS)]))
         return filas
 
     inicio = time.perf_counter()
@@ -92,8 +108,8 @@ def main() -> None:
     inicio = time.perf_counter()
     with ThreadPoolExecutor(3) as hilos:
         turnos = list(hilos.map(
-            lambda n: pedir(
-                base + "/api/chat",
+            lambda n: Cliente(base).pedir(
+                "/api/chat",
                 {"sesion_id": f"carga-{uuid.uuid4()}", "mensaje": PREGUNTAS[n % len(PREGUNTAS)]},
             ),
             range(o.turnos),

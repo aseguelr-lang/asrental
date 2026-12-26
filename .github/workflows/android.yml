@@ -73,3 +73,19 @@ jobs:
         with:
           name: capturas
           path: capturas
+
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    needs: emulador
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: v1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: apk
+      - run: gh release create "$VERSION" asrental.apk --target "$GITHUB_SHA" --title "ASRental Android $VERSION" --notes "APK de prueba para instalar a mano en Android. Lleva firma de depuración."

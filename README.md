@@ -4,13 +4,47 @@ App para corredores de propiedades: muestra el estado de los arriendos y suma un
 
 Tarea final del Certificado Profesional en AI Context & Vibe Engineering 2026. Los datos, las personas y los documentos son sintéticos. El detalle del producto está en [docs/brief.md](docs/brief.md).
 
-## Estado
+## Enlaces
 
-| Parte | Estado |
+| Qué | Dónde |
 |---|---|
-| Brief, prompts y paleta | Listo |
-| Backend con RAG y agente | Listo y medido con Gemini |
-| Web, móvil, despliegue y tablero | Pendiente |
+| Web (PWA instalable) | https://asrental-1052849049828.us-central1.run.app |
+| Salud del backend | https://asrental-1052849049828.us-central1.run.app/api/health |
+| Tablero de operación | https://asrental-1052849049828.us-central1.run.app/#/tablero |
+| APK para Android | [asrental.apk](https://github.com/aseguelr-lang/asrental/releases/latest/download/asrental.apk), disponible cuando este código llegue a `main` |
+| Informe | [docs/informe.pdf](docs/informe.pdf) |
+| Video | Pendiente |
+
+## Evidencias
+
+| Sesión | Evidencia |
+|---|---|
+| 1. Prompts | [docs/brief.md](docs/brief.md), [prompts/](prompts/) |
+| 2. RAG | [rag/](rag/), [eval/preguntas_rag.csv](eval/preguntas_rag.csv) |
+| 3. Multimodal y diseño | [assets/](assets/), [docs/identidad.md](docs/identidad.md) |
+| 4. Agente | [backend/](backend/), [eval/casos_agente.json](eval/casos_agente.json) |
+| 5. Interfaz | [docs/vibe.md](docs/vibe.md), [docs/prueba_usuarios.md](docs/prueba_usuarios.md) (**pendiente**) |
+| 5. GitHub y Docker | [Dockerfile](Dockerfile), [.github/workflows/](.github/workflows/) |
+| 6. Web | [frontend/](frontend/) |
+| 7. Móvil | [mobile/](mobile/) |
+| 8. Operación | [docs/operacion.md](docs/operacion.md) |
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+  web[Web React · PWA] --> api
+  movil[App Android · Expo] --> api
+  subgraph Cloud Run
+    api[FastAPI] --> agente[Agente con 5 herramientas]
+    api --> rag[RAG híbrido]
+    agente --> rag
+  end
+  agente --> gemini[Gemini en Vertex AI]
+  rag --> gemini
+  api --> redis[(Redis: sesión, propuestas y métricas)]
+  secretos[Secret Manager] -.-> api
+```
 
 ## Probar el backend
 
@@ -31,6 +65,20 @@ export GOOGLE_CLOUD_PROJECT=<tu-proyecto>
 
 Las variables están en [.env.example](.env.example) (el backend lee las variables del entorno, no el archivo). `REDIS_URL` se guarda en Secret Manager, nunca en el repositorio.
 
+## Probar la web y la app Android
+
+```bash
+cd frontend && npm ci && npm run dev      # http://localhost:5173, con el backend en el puerto 8000
+npm run lint && npm test
+
+cd mobile && npm ci
+EXPO_PUBLIC_API_URL=https://asrental-1052849049828.us-central1.run.app npx expo run:android
+```
+
+Para instalar el APK, ábrelo en el teléfono y permite instalar apps de esa fuente. Lleva firma de depuración, por lo que no sirve para Google Play.
+
+Todo junto, en un contenedor: `docker build -t asrental . && docker run -p 8080:8080 asrental`.
+
 ## Evaluaciones
 
 ```bash
@@ -43,10 +91,10 @@ Resultados con Gemini 3.5 Flash-Lite (25-12-2026, detalle en `eval/resultados/`)
 
 | Evaluación | Resultado | Mínimo |
 |---|---|---|
-| Preguntas con cita al documento correcto | 9 de 10 | 8 de 10 |
+| Preguntas con cita al documento correcto | 10 de 10 | 8 de 10 |
 | Casos del agente | 12 de 12 | 9 de 12 |
 
-La respuesta a la pregunta 10 era correcta, pero la revisión automática buscaba la frase exacta "no pacta" y el modelo escribió "no se pacta". La regla ya se corrigió; el 9 corresponde a la medición anterior a ese cambio.
+La primera medición con el prompt final dio 9 de 10: la respuesta a la pregunta 10 era correcta, pero la revisión automática buscaba la frase exacta "no pacta" y el modelo escribió "no se pacta". Se corrigió esa regla y se repitió la medición.
 
 Antes de este resultado se corrigieron dos fallas reales: el agente completaba por su cuenta la fecha y el medio de un pago, y el fragmento de cláusulas no indicaba a quién pertenecía el contrato.
 
@@ -61,6 +109,8 @@ Antes de este resultado se corrigieron dos fallas reales: el agente completaba p
 
 Un límite por minuto y un tope diario de tokens acotan el gasto.
 
-## Uso de IA en el desarrollo
+## Qué hizo el agente y qué revisó ASR
 
-Claude Code escribió el código, los prompts y los documentos a partir del diseño y las decisiones de ASR. **Pendiente:** ASR debe completar aquí qué revisó personalmente.
+**Claude Code** escribió el código, los prompts, los documentos sintéticos y las pruebas; corrió las evaluaciones; creó el proyecto de Google Cloud y publicó el servicio.
+
+**ASR** definió la idea y el diseño original de las pantallas, eligió las 4 de la entrega, dio los accesos y decidió el alcance. **Pendiente:** ASR debe completar aquí qué revisó personalmente.
