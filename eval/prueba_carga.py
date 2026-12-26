@@ -1,0 +1,112 @@
+"""Prueba de carga corta contra el servicio publicado. Solo usa la biblioteca estándar.
+
+Uso: python eval/prueba_carga.py URL [--usuarios 20] [--segundos 30] [--turnos 12]
+
+Primero mide las lecturas con usuarios simultáneos y después el asistente, de a 3 turnos. Los turnos se mantienen
+bajo el límite por minuto del servicio.
+"""
+
+import argparse
+import json
+import math
+import time
+import urllib.error
+import urllib.request
+import uuid
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
+from pathlib import Path
+
+LECTURAS = ["/api/panel", "/api/propiedades", "/api/cobros", "/api/cobranza"]
+PREGUNTAS = [
+    "¿Cuánto debe Tomás Herrera y corresponde multa?",
+    "¿A quién debería cobrarle primero y por qué?",
+    "¿Cuándo vence el contrato de Los Leones?",
+    "¿Con cuántos días de anticipación se avisa el término?",
+]
+
+
+def pedir(url: str, cuerpo: dict | None = None) -> dict:
+    """Mide hasta recibir el último byte. En el chat también mide el primer texto y revisa que haya terminado bien."""
+    datos = json.dumps(cuerpo).encode() if cuerpo else None
+    inicio, primero, completo = time.perf_counter(), None, cuerpo is None
+    try:
+        with urllib.request.urlopen(
+            urllib.request.Request(url, datos, {"Content-Type": "application/json"}), timeout=90
+        ) as r:
+            for linea in r:
+                if primero is None and b'"tipo": "texto"' in linea:
+                    primero = time.perf_counter() - inicio
+                completo = completo or b'"tipo": "fin"' in linea
+            estado = r.status
+    except urllib.error.HTTPError as e:
+        estado = e.code
+    except OSError:
+        estado = 0
+    return {"ms": (time.perf_counter() - inicio) * 1000, "primero": primero, "ok": estado == 200 and completo}
+
+
+def resumen(filas: list[dict], segundos: float) -> dict:
+    buenas = sorted(f["ms"] for f in filas if f["ok"])
+
+    def p(x: float) -> int | None:
+        return round(buenas[max(0, math.ceil(x * len(buenas)) - 1)]) if buenas else None
+
+    return {
+        "solicitudes": len(filas),
+        "por_segundo": round(len(filas) / segundos, 1),
+        "exito": round(len(buenas) / len(filas), 4),
+        "p50_ms": p(0.5),
+        "p95_ms": p(0.95),
+        "maximo_ms": p(1),
+    }
+
+
+def main() -> None:
+    a = argparse.ArgumentParser()
+    a.add_argument("url")
+    a.add_argument("--usuarios", type=int, default=20)
+    a.add_argument("--segundos", type=int, default=30)
+    a.add_argument("--turnos", type=int, default=12)
+    o = a.parse_args()
+    base = o.url.rstrip("/")
+    pedir(base + "/api/health")  # Despierta la instancia: el arranque en frío no se mezcla con la carga.
+
+    limite = time.perf_counter() + o.segundos
+
+    def usuario(n: int) -> list[dict]:
+        filas = []
+        while time.perf_counter() < limite:
+            filas.append(pedir(base + LECTURAS[(n + len(filas)) % len(LECTURAS)]))
+        return filas
+
+    inicio = time.perf_counter()
+    with ThreadPoolExecutor(o.usuarios) as hilos:
+        lecturas = [f for filas in hilos.map(usuario, range(o.usuarios)) for f in filas]
+    salida = {
+        "fecha": datetime.now(UTC).isoformat(timespec="seconds"),
+        "usuarios": o.usuarios,
+        "lecturas": resumen(lecturas, time.perf_counter() - inicio),
+    }
+
+    inicio = time.perf_counter()
+    with ThreadPoolExecutor(3) as hilos:
+        turnos = list(hilos.map(
+            lambda n: pedir(
+                base + "/api/chat",
+                {"sesion_id": f"carga-{uuid.uuid4()}", "mensaje": PREGUNTAS[n % len(PREGUNTAS)]},
+            ),
+            range(o.turnos),
+        ))
+    primeros = sorted(t["primero"] for t in turnos if t["primero"])
+    salida["asistente"] = resumen(turnos, time.perf_counter() - inicio) | {
+        "primer_texto_p50_ms": round(primeros[len(primeros) // 2] * 1000) if primeros else None
+    }
+
+    destino = Path(__file__).parent / "resultados/carga.json"
+    destino.write_text(json.dumps(salida, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(salida, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

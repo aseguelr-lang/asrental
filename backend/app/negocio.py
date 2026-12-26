@@ -11,6 +11,7 @@ from .almacen import Almacen
 from .modelos import GestionNueva, PagoNuevo
 
 COMISION = 0.08
+MESES = "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split()
 
 
 class ErrorNegocio(ValueError):
@@ -20,6 +21,16 @@ class ErrorNegocio(ValueError):
 def normalizar(texto: str) -> str:
     plano = unicodedata.normalize("NFD", texto.lower())
     return "".join(c for c in plano if unicodedata.category(c) != "Mn")
+
+
+def en_pesos(monto: int) -> str:
+    return f"${monto:,}".replace(",", ".")
+
+
+def en_palabras(fecha: str) -> str:
+    """2026-12-05 → 5 de diciembre"""
+    _, mes, dia = fecha.split("-")
+    return f"{int(dia)} de {MESES[int(mes) - 1]}"
 
 
 class Negocio:
@@ -134,7 +145,7 @@ class Negocio:
     def validar_pago(self, pago: PagoNuevo) -> dict:
         cobro = self.cobro(pago.cobro_id)
         if pago.monto > cobro["saldo"]:
-            raise ErrorNegocio(f"El monto supera el saldo pendiente de ${cobro['saldo']:,}".replace(",", "."))
+            raise ErrorNegocio(f"El monto supera el saldo pendiente de {en_pesos(cobro['saldo'])}")
         if pago.fecha > self.hoy:
             raise ErrorNegocio("La fecha de pago no puede ser futura")
         return cobro

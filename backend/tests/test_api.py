@@ -3,6 +3,7 @@ import csv
 import pytest
 
 from app import config, main
+from app.gemini import Uso
 from app.modelos import Comprobante, RespuestaRag
 
 
@@ -83,3 +84,15 @@ def test_entrega_un_documento_y_404_si_no_existe(api):
     d = api.get("/api/documentos/16-contrato-irarrazaval-1104").json()
     assert "Tomás Herrera" in d["titulo"] and d["secciones"]
     assert api.get("/api/documentos/no-existe").status_code == 404
+
+
+def test_el_borrador_recibe_montos_y_fechas_legibles(api, modelo, monkeypatch):
+    pedidos = []
+
+    def redactar(instruccion, esquema, modelo="", imagen=None):
+        pedidos.append(instruccion)
+        return esquema(mensaje="Hola"), Uso(1, 1, 0)
+
+    monkeypatch.setattr(modelo, "estructurado", redactar)
+    assert api.post("/api/recordatorios/borrador", json={"cobro_id": "c2"}).json() == {"mensaje": "Hola"}
+    assert "$532.000" in pedidos[0] and "5 de diciembre" in pedidos[0]

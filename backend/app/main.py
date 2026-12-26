@@ -23,7 +23,7 @@ from .modelos import (
     RespuestaRag,
     SesionRef,
 )
-from .negocio import ErrorNegocio, Negocio
+from .negocio import ErrorNegocio, Negocio, en_palabras, en_pesos
 from .rag import Buscador
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -174,7 +174,13 @@ def crear_app(servicios: Servicios | None = None) -> FastAPI:
     @app.post("/api/recordatorios/borrador", dependencies=[Depends(con_modelo)])
     def borrador(pedido: RecordatorioPedido) -> Recordatorio:
         c = s.negocio.cobro(pedido.cobro_id)
-        datos = {k: c[k] for k in ("arrendatario", "direccion", "saldo", "vence", "dias_atraso")}
+        datos = {
+            "arrendatario": c["arrendatario"],
+            "direccion": c["direccion"],
+            "saldo": en_pesos(c["saldo"]),
+            "vence": en_palabras(c["vence"]),
+            "dias_atraso": c["dias_atraso"],
+        }
         instruccion = config.cargar_prompt(
             "03_contenido", canal=pedido.canal, cobro=json.dumps(datos, ensure_ascii=False)
         )
