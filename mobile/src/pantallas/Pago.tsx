@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import * as ImagePicker from 'expo-image-picker'
 import { useState } from 'react'
@@ -91,7 +92,7 @@ function Formulario({ cobro, hoy }: { cobro: Cobro; hoy: string }) {
       if (ancho && alto && Math.max(ancho, alto) > 1600) imagen.resize(ancho > alto ? { width: 1600 } : { height: 1600 })
       const lista = await (await imagen.renderAsync()).saveAsync({ compress: 0.85, format: SaveFormat.JPEG })
       const cuerpo = new FormData()
-      cuerpo.append('imagen', { uri: lista.uri, name: 'comprobante.jpg', type: 'image/jpeg' } as unknown as Blob)
+      cuerpo.append('imagen', new File(lista.uri) as unknown as Blob) // El fetch de Expo no acepta { uri, name, type }.
       usar(await api.leerComprobante(cuerpo), uri)
     } catch (x) {
       setLectura({ estado: 'error', texto: (x as Error).message, foto: uri })

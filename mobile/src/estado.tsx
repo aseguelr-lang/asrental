@@ -1,13 +1,11 @@
-import { fetch as fetchExpo } from 'expo/fetch'
+import { fetch } from 'expo/fetch'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { crearApi } from '../../compartido/api'
 
 export const SERVIDOR = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/$/, '')
 
-/** El fetch de Expo entrega la respuesta en partes; el de React Native adjunta archivos por su ruta. */
-export const api = crearApi(SERVIDOR, (url, opciones) =>
-  opciones?.body instanceof FormData ? fetch(url, opciones) : fetchExpo(url, opciones),
-)
+/** El fetch de Expo entrega la respuesta del asistente en partes. */
+export const api = crearApi(SERVIDOR, (url, opciones) => fetch(url, opciones))
 
 export type Pantalla = 'inicio' | 'propiedad' | 'pago' | 'cobranza'
 
