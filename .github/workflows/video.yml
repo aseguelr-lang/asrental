@@ -1,10 +1,8 @@
 # Graba en un emulador la parte Android del video de la entrega, con el último APK publicado.
-# Registra un pago en la demo pública, así que solo corre a mano o cuando cambia el guion de la grabación.
+# Registra un pago en la demo pública, así que solo corre a mano.
 name: Video Android
 on:
   workflow_dispatch:
-  pull_request:
-    paths: ['mobile/pruebas/video.py', '.github/workflows/video.yml']
 env:
   EXPO_PUBLIC_API_URL: https://asrental-1052849049828.us-central1.run.app
   GH_TOKEN: ${{ github.token }}
@@ -33,5 +31,5 @@ jobs:
       - name: Guardar la grabación en la versión preliminar «video-demo»
         run: |
           gh release view video-demo >/dev/null 2>&1 || gh release create video-demo --prerelease \
-            --title "Video de la demo" --notes "Video de la entrega y la grabación de Android en el emulador."
+            --title "Video de la demo" --notes "Grabación de Android en el emulador, usada en docs/video-demo.mp4."
           gh release upload video-demo video/demo-android.mp4 video/marcas.json --clobber

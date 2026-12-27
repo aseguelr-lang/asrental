@@ -1,5 +1,7 @@
 # Guion del video (máximo 3 minutos)
 
+El [video entregado](video-demo.mp4) sigue este caso con textos en pantalla y sin voz. Este guion sirve para narrarlo o volver a grabarlo.
+
 Antes de grabar: toca **Reiniciar demo** en la web y abre la app en el teléfono. Abre la web un minuto antes, porque el primer acceso tarda más.
 
 | Tiempo | En pantalla | Qué decir |
