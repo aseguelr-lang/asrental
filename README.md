@@ -11,9 +11,9 @@ Tarea final del Certificado Profesional en AI Context & Vibe Engineering 2026. L
 | Web (PWA instalable) | https://asrental-1052849049828.us-central1.run.app |
 | Salud del backend | https://asrental-1052849049828.us-central1.run.app/api/health |
 | Tablero de operación | https://asrental-1052849049828.us-central1.run.app/#/tablero |
-| APK para Android | [asrental.apk](https://github.com/aseguelr-lang/asrental/releases/latest/download/asrental.apk), disponible cuando este código llegue a `main` |
+| APK para Android | [asrental.apk](https://github.com/aseguelr-lang/asrental/releases/latest/download/asrental.apk) |
 | Informe | [docs/informe.pdf](docs/informe.pdf) |
-| Video | Pendiente |
+| Video (2:32, con textos y sin voz) | [video-demo.mp4](docs/video-demo.mp4) |
 
 ## Evidencias
 
@@ -121,4 +121,4 @@ Un límite por minuto y un tope diario de tokens acotan el gasto.
 
 **Claude Code** escribió el código, los prompts, los documentos sintéticos y las pruebas; corrió las evaluaciones; creó el proyecto de Google Cloud y publicó el servicio.
 
-**ASR** definió la idea y el diseño original de las pantallas, eligió las 4 de la entrega, dio los accesos y decidió el alcance. **Pendiente:** ASR debe completar aquí qué revisó personalmente.
+**ASR** definió la idea y el diseño original de las pantallas, eligió las 4 de la entrega, dio los accesos y decidió el alcance. Probó la aplicación vía web y acompañó a las 3 personas que hicieron las pruebas.

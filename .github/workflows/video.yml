@@ -1,0 +1,35 @@
+# Graba en un emulador la parte Android del video de la entrega, con el último APK publicado.
+# Registra un pago en la demo pública, así que solo corre a mano.
+name: Video Android
+on:
+  workflow_dispatch:
+env:
+  EXPO_PUBLIC_API_URL: https://asrental-1052849049828.us-central1.run.app
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  grabar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - run: gh release download --pattern asrental.apk
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          script: python3 mobile/pruebas/video.py asrental.apk video
+      - name: Guardar la grabación en la versión preliminar «video-demo»
+        run: |
+          gh release view video-demo >/dev/null 2>&1 || gh release create video-demo --prerelease \
+            --title "Video de la demo" --notes "Grabación de Android en el emulador, usada en docs/video-demo.mp4."
+          gh release upload video-demo video/demo-android.mp4 video/marcas.json --clobber
